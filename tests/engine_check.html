@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<title>Engine check</title>
+<style>body { font: 16px/1.5 system-ui; max-width: 60em; margin: 2em auto; padding: 0 1em } pre { white-space: pre-wrap }</style>
+<h1 id="result">Checking…</h1>
+<p>Compares the website's engine with the Python one. Run <code>python scripts/build_site.py</code> first.</p>
+<pre id="details"></pre>
+<script src="../docs/data/games.js"></script>
+<script src="../docs/engine.js"></script>
+<script src="engine_expected.js"></script>
+<script>
+  const engine = GameEngine.create(window.GAME_DATA);
+  const problems = [];
+  for (const test of window.EXPECTED) {
+    const { players, max_time: maxTime, complexity, count } = test.filters;
+    const filters = { players, maxTime, complexity, ...(count && { count }) };
+    const result = engine.recommend(test.chosen.map((id) => engine.byId.get(id)), filters);
+    const strip = (picks) => picks.map(([id, , matched, reason]) => [id, matched, reason]);
+    const picks = result.picks.map((p) => [p.game.id, p.score, p.matched, p.reason]);
+    const same = JSON.stringify([result.shared, result.commonGround, strip(picks)])
+      === JSON.stringify([test.shared, test.common_ground, strip(test.picks)])
+      && picks.every((p, i) => Math.abs(p[1] - test.picks[i][1]) <= 0.00051);
+    if (!same) problems.push({ test, got: { shared: result.shared, commonGround: result.commonGround, picks } });
+  }
+  const total = window.EXPECTED.length;
+  document.getElementById("result").textContent = !problems.length && total
+    ? `PASS: all ${total} searches match` : `FAIL: ${problems.length} of ${total} searches differ`;
+  document.getElementById("details").textContent = problems.slice(0, 3).map((p) => JSON.stringify(p, null, 1)).join("\n\n");
+</script>
+</html>

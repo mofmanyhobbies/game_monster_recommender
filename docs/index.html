@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Monster Recommender: find board games that play like your favourites</title>
+<meta name="description" content="Enter board games you love and get 5 to 10 recommendations that play the same way, based on their rules and mechanics. Free, with no account needed.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <svg class="deco" viewBox="0 0 300 220" aria-hidden="true">
+    <g transform="rotate(-12 150 110)">
+      <rect x="150" y="30" width="78" height="78" rx="16" fill="#08d4c0"/>
+      <circle cx="172" cy="52" r="8" fill="#0b3f45"/><circle cx="206" cy="86" r="8" fill="#0b3f45"/><circle cx="189" cy="69" r="8" fill="#0b3f45"/>
+    </g>
+    <path d="M70 160c0-14 10-22 20-22s20 8 20 22c10 2 26 8 26 18 0 6-6 8-12 8l8 26H48l8-26c-6 0-12-2-12-8 0-10 16-16 26-18z" fill="#ffd97a"/>
+    <path d="M160 168c0-12 8-18 16-18s16 6 16 18c8 2 20 6 20 14 0 5-5 6-10 6l6 22h-64l6-22c-5 0-10-1-10-6 0-8 12-12 20-14z" fill="#ff4f72"/>
+    <path d="M236 150c0-11 7-17 14-17s14 6 14 17c7 1 18 6 18 13 0 4-4 5-9 5l6 20h-58l6-20c-5 0-9-1-9-5 0-7 11-12 18-13z" fill="#abe5a0"/>
+  </svg>
+  <div class="wrap">
+    <h1>Find your next favourite game</h1>
+    <p>Add one or more board games you love. We look at how each one plays, find what they have in common, and suggest 5 to 10 games built on that same ground.</p>
+    <form class="panel" id="form" autocomplete="off">
+      <div class="entry">
+        <div class="field">
+          <input id="q" type="text" placeholder="e.g. Wingspan, Catan, Codenames" aria-label="Board game title" aria-describedby="hint" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+          <ul id="sugg" role="listbox" aria-label="Matching games"></ul>
+        </div>
+        <button class="btn add" type="button" id="addBtn">Add</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Games you've added"></div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="filters">
+        <label>Players<select id="fPlayers"><option value="">Any</option><option value="1-1">Solo</option><option value="2-2">2 players</option><option value="3-4">3–4 players</option><option value="5-999">5+ players</option></select></label>
+        <label>Play time<select id="fTime"><option value="">Any length</option><option value="30">Up to 30 min</option><option value="60">Up to 1 hour</option><option value="120">Up to 2 hours</option></select></label>
+        <label>Complexity<select id="fWeight"><option value="">Any</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select></label>
+        <label>How many<select id="fCount"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select></label>
+      </div>
+      <button class="btn go" type="submit" id="goBtn" disabled>Recommend games</button>
+    </form>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="status" role="status"></p>
+  <section id="common" hidden></section>
+  <div class="results" id="results">
+    <div class="empty">Your recommendations will appear here.</div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p id="source"></p>
+  <p>Everything happens in your browser. The games you enter aren't sent anywhere.</p>
+</footer>
+
+<noscript><p class="wrap">This page needs JavaScript turned on to find your recommendations.</p></noscript>
+<script src="data/games.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

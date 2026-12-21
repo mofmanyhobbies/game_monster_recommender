@@ -4,7 +4,7 @@ A free website that recommends board games by how they play.
 
 ## Where things stand
 
-The project folder is set up. The Stage 1 data script is written and tested with made-up data, but hasn't collected real game details yet (it's waiting for a BGG token). The matching engine works, using about 130 hand-tagged games as stand-in data. The website hasn't been built.
+The project folder is set up. The Stage 1 data script is written and tested with made-up data, but hasn't collected real game details yet (it's waiting for a BGG token). The matching engine works, using about 130 hand-tagged games as stand-in data. A test version of the website runs on the laptop. It isn't online yet.
 
 The laptop needs two free programs, both already installed: Git (saves snapshots of the project) and Python 3.13 (runs the scripts).
 
@@ -61,7 +61,19 @@ The settings that shape the results, such as how much theme matters, are near th
 
 ## Running the site on your laptop
 
-To be written in Stage 2.
+Double-click `docs/index.html` to open it in your browser. Nothing needs to be running.
+
+After changing the game data or the matching settings, run `python scripts/build_site.py` to package them for the site, then refresh the page.
+
+| File | What it does |
+| --- | --- |
+| `docs/index.html` | The page |
+| `docs/style.css` | Colours and layout |
+| `docs/app.js` | Search box, filters and results |
+| `docs/engine.js` | The matching engine, running in the visitor's browser |
+| `docs/data/games.js` | The packaged game data. Made by the script, so don't edit it |
+
+The matching method exists twice: in `scripts/recommender.py` and `docs/engine.js`. To check they agree, run the build script and open `tests/engine_check.html`. It should say PASS.
 
 ## Publishing the site
 

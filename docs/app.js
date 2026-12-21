@@ -1,0 +1,206 @@
+/* The page itself: search box, filters and results. The matching is in engine.js. */
+(() => {
+  const MOST_GAMES = 8;
+  const TRAITS_SHOWN = 10;
+  const HINT = "Start typing and pick a game from the list.";
+  const $ = (id) => document.getElementById(id);
+
+  if (!window.GAME_DATA) {
+    $("status").textContent = "The game data didn't load. Please refresh the page.";
+    return;
+  }
+  const engine = GameEngine.create(window.GAME_DATA);
+  const box = $("q");
+  const list = $("sugg");
+  const chosen = [];      // games the visitor has added
+  let suggestions = [];
+  let highlighted = -1;
+  let showingResults = false;
+
+  /* Builds an element. Text is always added as text, never as HTML. */
+  function make(tag, options = {}, ...children) {
+    const element = document.createElement(tag);
+    for (const [key, value] of Object.entries(options)) {
+      if (key in element) element[key] = value;
+      else element.setAttribute(key, value);
+    }
+    element.append(...children);
+    return element;
+  }
+  const listOf = (className, items) => make("ul", { className }, ...items.map((text) => make("li", {}, text)));
+
+  function hint(text = HINT, warn = false) {
+    $("hint").textContent = text;
+    $("hint").classList.toggle("warn", warn);
+  }
+
+  /* ---------- Search box ---------- */
+  function closeList() {
+    list.replaceChildren();
+    suggestions = [];
+    highlight(-1);
+    box.setAttribute("aria-expanded", "false");
+  }
+
+  function highlight(number) {
+    highlighted = number;
+    [...list.children].forEach((item, i) => item.setAttribute("aria-selected", String(i === number)));
+    if (number >= 0) {
+      box.setAttribute("aria-activedescendant", `option${number}`);
+      list.children[number].scrollIntoView({ block: "nearest" });
+    } else box.removeAttribute("aria-activedescendant");
+  }
+
+  function openList() {
+    suggestions = engine.suggest(box.value, 8, new Set(chosen.map((g) => g.id)));
+    list.replaceChildren(...suggestions.map((game, i) =>
+      make("li", { id: `option${i}`, role: "option", "aria-selected": "false" },
+        `${game.name} `, make("small", {}, game.year ? String(game.year) : ""))));
+    highlight(-1);
+    box.setAttribute("aria-expanded", String(suggestions.length > 0));
+  }
+
+  /* ---------- Chosen games ---------- */
+  function addGame(game) {
+    if (chosen.length >= MOST_GAMES) {
+      hint(`You can add up to ${MOST_GAMES} games. Remove one to add another.`, true);
+      return false;
+    }
+    if (!chosen.includes(game)) chosen.push(game);
+    box.value = "";
+    closeList();
+    hint();
+    showChosen();
+    return true;
+  }
+
+  /* Adds what's typed, if it can only mean one game. */
+  function addTyped() {
+    const text = box.value.trim();
+    if (!text) return true;
+    const matches = engine.suggest(text, 2);
+    const exact = matches[0]?.search === GameEngine.simplify(text);
+    if (exact || matches.length === 1) return addGame(matches[0]);
+    if (matches.length) {
+      openList();
+      hint(`More than one game matches "${text}". Pick one from the list.`, true);
+    } else hint(`We don't have "${text}" yet. Check the spelling or try another game.`, true);
+    return false;
+  }
+
+  function showChosen() {
+    $("chips").replaceChildren(...chosen.map((game, i) => {
+      const remove = make("button", { type: "button", "aria-label": `Remove ${game.name}` }, "×");
+      remove.addEventListener("click", () => {
+        chosen.splice(i, 1);
+        hint();
+        showChosen();
+        ($("chips").querySelectorAll("button")[Math.min(i, chosen.length - 1)] || box).focus();
+      });
+      return make("span", { className: "chip" }, game.name, remove);
+    }));
+    $("goBtn").disabled = !chosen.length;
+  }
+
+  /* ---------- Results ---------- */
+  function readFilters() {
+    const players = $("fPlayers").value;
+    return {
+      players: players ? players.split("-").map(Number) : null,
+      maxTime: Number($("fTime").value) || null,
+      complexity: $("fWeight").value || null,
+      count: Number($("fCount").value),
+    };
+  }
+
+  function range(low, high, unit) {
+    if (!low && !high) return "";
+    const text = !low || !high || low === high ? String(low || high) : `${low}–${high}`;
+    return `${text} ${unit}${text === "1" ? "" : "s"}`;
+  }
+
+  function showCommon(result) {
+    const traits = result.commonGround.slice(0, TRAITS_SHOWN);
+    const one = chosen.length === 1;
+    const title = one ? `How ${chosen[0].name} plays` : "What your games have in common";
+    let text = `They all have ${GameEngine.joinWords(traits)}.`;
+    if (one) text = "We looked for games with as many of these as possible. Rarer ones count for more.";
+    else if (!result.shared) text = "These games don't have much in common, so we looked for games that blend the most distinctive parts of each.";
+
+    const parts = [make("h2", {}, title), make("p", {}, text), listOf("traits", traits)];
+    if (!one) {
+      parts.push(make("details", {}, make("summary", {}, "How each game plays"),
+        ...chosen.map((game) => make("div", { className: "profile" }, make("strong", {}, game.name),
+          make("span", {}, engine.rankedTraits(game).join(" · "))))));
+    }
+    $("common").replaceChildren(...parts);
+    $("common").hidden = !traits.length;
+  }
+
+  function card({ game, matched, reason }, i) {
+    const heading = make("h3", {}, game.name);
+    if (game.year) heading.append(" ", make("span", {}, `(${game.year})`));
+    const facts = [range(game.minPlayers, game.maxPlayers, "player"), game.time ? `${game.time} min` : ""];
+    const parts = [make("span", { className: "rank" }, `#${i + 1}`), heading, listOf("meta", facts.filter(Boolean))];
+    if (game.weight) {
+      const bar = make("b");
+      bar.style.width = `${Math.min(100, (game.weight / 5) * 100)}%`;
+      parts.push(make("div", { className: "weight" }, "Complexity", make("i", {}, bar), `${game.weight.toFixed(1)}/5`));
+    }
+    parts.push(listOf("matched", matched.map((trait) => `✓ ${trait}`)), make("p", {}, reason));
+    if (game.id) {
+      parts.push(make("a", { href: `https://boardgamegeek.com/boardgame/${game.id}`, target: "_blank", rel: "noopener",
+        "aria-label": `${game.name} on BoardGameGeek (opens in a new tab)` }, "See it on BoardGameGeek ↗"));
+    }
+    return make("article", { className: "card" }, ...parts);
+  }
+
+  function showResults() {
+    const result = engine.recommend(chosen, readFilters());
+    const names = GameEngine.joinWords(chosen.map((g) => g.name));
+    const total = result.picks.length;
+    showingResults = true;
+    showCommon(result);
+    $("status").textContent = total ? `${total} ${total === 1 ? "game" : "games"} like ${names}` : `No matches for ${names}`;
+    $("results").replaceChildren(...(total ? result.picks.map(card)
+      : [make("div", { className: "empty" }, "Nothing matches with those filters. Try loosening the players, time or complexity.")]));
+  }
+
+  /* ---------- Wiring it up ---------- */
+  box.addEventListener("input", () => { hint(); openList(); });
+  box.addEventListener("blur", () => setTimeout(closeList, 150));
+  box.addEventListener("keydown", (event) => {
+    const last = suggestions.length - 1;
+    if (event.key === "ArrowDown" && last >= 0) highlight(highlighted < last ? highlighted + 1 : 0);
+    else if (event.key === "ArrowUp" && last >= 0) highlight(highlighted > 0 ? highlighted - 1 : last);
+    else if (event.key === "Escape") closeList();
+    else if (event.key === "Enter" && box.value.trim()) {
+      if (highlighted >= 0) addGame(suggestions[highlighted]);
+      else addTyped();
+    } else return;
+    event.preventDefault();
+  });
+  list.addEventListener("mousedown", (event) => {
+    event.preventDefault(); // keeps the cursor in the search box
+    const item = event.target.closest("li");
+    if (item) addGame(suggestions[[...list.children].indexOf(item)]);
+  });
+  $("addBtn").addEventListener("click", () => { box.focus(); addTyped(); });
+  $("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!addTyped() || !chosen.length) return;
+    showResults();
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("status").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  });
+  for (const id of ["fPlayers", "fTime", "fWeight", "fCount"]) {
+    $(id).addEventListener("change", () => { if (showingResults && chosen.length) showResults(); });
+  }
+
+  const amount = engine.games.length.toLocaleString("en-GB");
+  if (window.GAME_DATA.source === "bgg") {
+    $("source").append(`Covers ${amount} games. `,
+      make("a", { href: "https://boardgamegeek.com" }, "Powered by BGG"), ".");
+  } else $("source").textContent = `Test version covering ${amount} games. Play times and complexity are approximate.`;
+  hint();
+})();

@@ -104,7 +104,7 @@ class Recommender:
         return self.rarity[trait] * KIND_STRENGTH[game["traits"][trait]]
 
     def ranked_traits(self, game, traits):
-        return sorted(traits, key=lambda t: (-self.value(game, t), t))
+        return sorted(traits, key=lambda t: (-round(self.value(game, t), 9), t))
 
     def common_ground(self, chosen):
         """Returns (are they truly shared?, the traits to show)."""
@@ -167,7 +167,7 @@ class Recommender:
         if jump and game["weight"] > max(g["weight"] for g in chosen if g["weight"]):
             score -= HEAVIER_PENALTY * jump ** 2
         score -= TIME_PENALTY * outside_range(game, chosen, "playing_time", math.log2)
-        return score
+        return round(score, 9)  # so docs/engine.js breaks ties the same way
 
     def recommend(self, chosen, count=8, players=None, max_time=None, complexity=None):
         """Returns the common ground and the best matches for the chosen games."""
@@ -198,7 +198,7 @@ class Recommender:
             for trait, value in table.items():
                 if trait in game["traits"]:
                     importance[trait] = max(value, importance.get(trait, 0))
-        ordered = sorted(importance, key=lambda t: (-importance[t], t))
+        ordered = sorted(importance, key=lambda t: (-round(importance[t], 9), t))
 
         # Mention at least one trait from each chosen game it reflects.
         mentioned = []
