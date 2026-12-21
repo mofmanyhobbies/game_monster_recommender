@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Board game recommender</title>
+<meta name="claude:search" content="A board game recommender. Type in one or more board games you enjoy and it suggests five to ten similar games, It works out what the games have in common from their rules, such as push-your-luck or spatial puzzles, and suggests games that combine those traits, each with player count, play time, complexity and a short reason it fits. Filters narrow by players, length and weight. Similar to a 'if you liked this, try that' finder for tabletop games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ff,#12112a);--ink:light-dark(#17163a,#ecebff);--soft:light-dark(#55537a,#b3b1d9);--card:light-dark(#fff,#1d1c3d);--line:light-dark(#dcd9f2,#33325e);--hero:#2a2380;--y:#ffc93c;--r:#ff5a4e;--b:#3fb6ff;--g:#4fd18b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--hero);color:#fff;padding:34px 0 40px;position:relative;overflow:hidden}
+header svg.deco{position:absolute;right:-30px;top:-10px;width:300px;opacity:.95;pointer-events:none}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;max-width:14ch}
+header p{margin:0 0 22px;color:#d9d6ff;max-width:44ch}
+.panel{background:#fff;color:#17163a;border-radius:18px;padding:16px;box-shadow:0 14px 40px #0004;position:relative}
+.entry{display:flex;gap:8px;flex-wrap:wrap}
+.entry .field{flex:1 1 240px;position:relative}
+#q{width:100%;height:50px;border:2px solid #d4d1f0;border-radius:12px;padding:0 14px;font-size:17px;color:#17163a;background:#fff}
+#q:focus{border-color:var(--hero);outline:none}
+.btn{height:50px;border:0;border-radius:12px;padding:0 18px;font-weight:700;cursor:pointer}
+.add{background:#ecebff;color:#2a2380}
+.go{background:var(--r);color:#fff;flex:1 1 100%;font-size:18px;margin-top:12px}
+.go:disabled{opacity:.5;cursor:default}
+#sugg{position:absolute;left:0;right:0;top:54px;background:#fff;border:1px solid #d4d1f0;border-radius:12px;list-style:none;margin:0;padding:4px;z-index:5;box-shadow:0 10px 24px #0003;max-height:260px;overflow:auto}
+#sugg:empty{display:none}
+#sugg li{padding:10px 12px;border-radius:8px;cursor:pointer}
+#sugg li[aria-selected=true],#sugg li:hover{background:#ecebff}
+#sugg small{color:#6b6990}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--y);color:#2b2100;border-radius:999px;padding:6px 6px 6px 14px;font-weight:500}
+.chip button{border:0;background:#0001;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;color:inherit}
+.hint{font-size:14px;color:#6b6990;margin:8px 0 0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.filters label{font-size:13px;color:#55537a;display:grid;gap:4px}
+.filters select{height:44px;border:2px solid #d4d1f0;border-radius:10px;padding:0 10px;background:#fff;color:#17163a;font-size:16px}
+</style>
+<header>
+  <svg class="deco" viewBox="0 0 300 220" aria-hidden="true">
+    <g transform="rotate(-12 150 110)">
+      <rect x="150" y="30" width="78" height="78" rx="16" fill="#fff"/>
+      <circle cx="172" cy="52" r="8" fill="#2a2380"/><circle cx="206" cy="86" r="8" fill="#2a2380"/><circle cx="189" cy="69" r="8" fill="#2a2380"/>
+    </g>
+    <path d="M70 160c0-14 10-22 20-22s20 8 20 22c10 2 26 8 26 18 0 6-6 8-12 8l8 26H48l8-26c-6 0-12-2-12-8 0-10 16-16 26-18z" fill="#ffc93c"/>
+    <path d="M160 168c0-12 8-18 16-18s16 6 16 18c8 2 20 6 20 14 0 5-5 6-10 6l6 22h-64l6-22c-5 0-10-1-10-6 0-8 12-12 20-14z" fill="#ff5a4e"/>
+    <path d="M236 150c0-11 7-17 14-17s14 6 14 17c7 1 18 6 18 13 0 4-4 5-9 5l6 20h-58l6-20c-5 0-9-1-9-5 0-7 11-12 18-13z" fill="#3fb6ff"/>
+  </svg>
+  <div class="wrap">
+    <h1>Find your next favourite game</h1>
+    <p>Add one or more board games you love. It reads how each one plays, finds the rules they have in common, and suggests 5 to 10 games built on that same ground.</p>
+    <form class="panel" id="form" autocomplete="off">
+      <div class="entry">
+        <div class="field">
+          <input id="q" type="text" placeholder="e.g. Wingspan, Catan, Codenames" aria-label="Board game title" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+          <ul id="sugg" role="listbox"></ul>
+        </div>
+        <button class="btn add" type="button" id="addBtn">Add</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="hint" id="hint">Tip: any title works, not just the suggestions. Press Enter to add.</p>
+      <div class="filters">
+        <label>Players<select id="fPlayers"><option value="">Any</option><option value="1">Solo</option><option value="2">2 players</option><option value="3">3–4 players</option><option value="5">5+ players</option></select></label>
+        <label>Play time<select id="fTime"><option value="">Any length</option><option value="30">Up to 30 min</option><option value="60">Up to 1 hour</option><option value="120">Up to 2 hours</option></select></label>
+        <label>Complexity<select id="fWeight"><option value="">Any</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select></label>
+        <label>How many<select id="fCount"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select></label>
+      </div>
+      <button class="btn go" type="submit" id="goBtn" disabled>Recommend games</button>
+    </form>
+  </div>
+</header>
+
+<style>
+main{padding:28px 0 50px}
+#status{color:var(--soft);margin:0 0 16px;min-height:1.5em}
+#status.err{color:var(--r)}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative}
+.card .rank{position:absolute;top:-10px;left:14px;background:var(--hero);color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:14px}
+:root[data-theme=dark] .card .rank{background:var(--y);color:#2b2100}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card .rank{background:var(--y);color:#2b2100}}
+.card h3{margin:6px 0 0;font-size:21px;line-height:1.2}
+.card h3 span{font-weight:400;color:var(--soft);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:13px;border-radius:8px;padding:3px 9px;background:light-dark(#ecebff,#2a2955);color:var(--ink)}
+.wt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+.wt i{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden;max-width:140px}
+.wt i b{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--y),var(--r))}
+.because{font-size:14px;color:var(--soft);margin:0}
+.because strong{color:var(--ink)}
+.why{margin:0}
+.card a{margin-top:auto;font-size:14px;color:light-dark(#2a2380,#9fd9ff);font-weight:500}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--soft)}
+.skel{height:220px;border-radius:16px;background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sh 1.2s infinite linear;border:1px solid var(--line)}
+@keyframes sh{to{background-position:-200% 0}}
+.note{font-size:13px;color:var(--soft);margin-top:22px}
+#common{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--y);border-radius:16px;padding:18px 20px;margin:0 0 24px}
+#common:empty{display:none}
+#common h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+#common>p{margin:0 0 12px}
+.traits{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;padding:0;list-style:none}
+.traits li{background:var(--hero);color:#fff;border-radius:999px;padding:5px 12px;font-weight:500;font-size:14px}
+.tdetail{font-size:14px;color:var(--soft);margin:10px 0 0;padding-left:18px}
+#common details{margin-top:12px;font-size:14px}
+#common summary{cursor:pointer;font-weight:500;min-height:32px}
+.prof{display:grid;gap:10px;margin-top:8px}
+.prof div{border-top:1px solid var(--line);padding-top:8px}
+.prof strong{display:block}
+.prof small{color:var(--soft)}
+.matched{display:flex;flex-wrap:wrap;gap:6px}
+.matched span{font-size:13px;font-weight:500;border-radius:999px;padding:3px 10px;background:var(--y);color:#2b2100}
+</style>
+<main class="wrap">
+  <p id="status" aria-live="polite"></p>
+  <section id="common" aria-live="polite"></section>
+  <div class="results" id="results">
+    <div class="empty">Your recommendations will appear here.</div>
+  </div>
+  <p class="note" id="note"></p>
+</main>
+
+<script>
+{
+/* Offline catalogue, used for title suggestions and as a fallback when Claude can't be asked.
+   [name, year, minPlayers, maxPlayers, minutes, weight 1–5, tags] */
+const G=[
+["Catan",1995,3,4,90,2.3,"trade dice area family eco"],["Ticket to Ride",2004,2,5,60,1.8,"route set trains family"],
+["Carcassonne",2000,2,5,45,1.9,"tile area medieval family"],["Pandemic",2008,2,4,45,2.4,"coop hand set"],
+["Azul",2017,2,4,40,1.8,"abstract draft puzzle family"],["Splendor",2014,2,4,30,1.8,"engine set trade family"],
+["7 Wonders",2010,2,7,30,2.3,"draft civ set engine"],["7 Wonders Duel",2015,2,2,30,2.2,"draft civ engine duel"],
+["Wingspan",2019,1,5,70,2.4,"engine nature hand dice"],["Terraforming Mars",2016,1,5,120,3.3,"engine scifi hand tile"],
+["Ark Nova",2021,1,4,150,3.7,"engine nature hand"],["Gloomhaven",2017,1,4,120,3.9,"coop campaign fantasy hand dungeon"],
+["Gloomhaven: Jaws of the Lion",2020,1,4,90,3.6,"coop campaign fantasy hand dungeon"],["Spirit Island",2017,1,4,120,4.0,"coop asym area fantasy hand"],
+["Scythe",2016,1,5,115,3.4,"engine area asym war"],["Root",2018,2,4,90,3.7,"asym area war fantasy hand"],
+["Twilight Imperium",2017,3,6,480,4.3,"scifi area war civ trade negotiation"],["Agricola",2007,1,4,120,3.6,"worker farming engine"],
+["Caverna",2013,1,7,120,3.8,"worker farming polyomino engine"],["Puerto Rico",2002,3,5,90,3.3,"engine role trade"],
+["Brass: Birmingham",2018,2,4,120,3.9,"route eco trade hand"],["Concordia",2013,2,5,100,3.0,"hand eco trade route deck"],
+["Great Western Trail",2016,1,4,150,3.7,"deck route trains eco"],["Dominion",2008,2,4,30,2.4,"deck engine"],
+["Clank!",2016,2,4,60,2.2,"deck dungeon explore fantasy push"],["Dune: Imperium",2020,1,4,120,3.0,"deck worker scifi area"],
+["Lost Ruins of Arnak",2020,1,4,90,2.9,"deck worker explore"],["Everdell",2018,1,4,80,2.8,"worker engine fantasy nature"],
+["Lords of Waterdeep",2012,2,5,75,2.4,"worker fantasy set"],["Viticulture",2013,1,6,90,2.9,"worker farming engine"],
+["Stone Age",2008,2,4,75,2.5,"worker dice set family"],["Patchwork",2014,2,2,30,1.6,"polyomino puzzle duel"],
+["Cascadia",2021,1,4,45,1.9,"tile nature puzzle draft family"],["Kingdomino",2016,2,4,15,1.2,"tile draft family puzzle"],
+["Codenames",2015,2,8,15,1.3,"party words social deduction"],["Dixit",2008,3,6,30,1.2,"party social"],
+["Wavelength",2019,2,12,45,1.1,"party social"],["Just One",2018,3,7,20,1.0,"party words coop"],
+["The Resistance: Avalon",2012,5,10,30,1.8,"social bluff deduction party"],["Coup",2012,2,6,15,1.4,"bluff social hand"],
+["Love Letter",2012,2,6,20,1.2,"bluff hand deduction"],["Sushi Go!",2013,2,5,15,1.2,"draft set family"],
+["King of Tokyo",2011,2,6,30,1.5,"dice push family"],["Machi Koro",2012,2,4,30,1.6,"dice engine family"],
+["Santorini",2016,2,4,20,1.7,"abstract duel"],["Hive",2001,2,2,20,2.3,"abstract duel"],
+["Onitama",2014,2,2,15,1.7,"abstract duel"],["Jaipur",2009,2,2,30,1.5,"set trade duel hand"],
+["Lost Cities",1999,2,2,30,1.5,"hand set duel push"],["Star Realms",2014,2,2,20,1.9,"deck scifi duel"],
+["Twilight Struggle",2005,2,2,180,3.6,"area hand war duel"],["Mysterium",2015,2,7,42,1.9,"coop deduction party"],
+["Hanabi",2010,2,5,25,1.7,"coop hand deduction"],["The Crew",2019,2,5,20,2.0,"coop trick hand campaign"],
+["Forbidden Island",2010,2,4,30,1.7,"coop family explore"],["Arkham Horror: The Card Game",2016,1,2,120,3.5,"coop deck campaign horror"],
+["Mansions of Madness",2016,1,5,150,2.7,"coop horror explore dungeon"],["Eldritch Horror",2013,1,8,210,3.2,"coop horror explore dice"],
+["Betrayal at House on the Hill",2004,3,6,60,2.4,"horror explore tile social"],["Dead of Winter",2014,2,5,120,3.0,"coop horror social bluff"],
+["Pandemic Legacy: Season 1",2015,2,4,60,2.8,"coop legacy hand campaign"],["Mage Knight",2011,1,4,240,4.3,"deck explore fantasy campaign"],
+["Blood Rage",2015,2,4,90,2.9,"area draft war fantasy"],["Cyclades",2009,2,5,90,3.0,"area auction war fantasy"],
+["Small World",2009,2,5,80,2.4,"area war fantasy family"],["Kemet",2012,2,5,120,3.0,"area war fantasy"],
+["El Grande",1995,2,5,120,3.0,"area auction medieval hand"],["Inis",2016,2,4,90,3.0,"area draft fantasy"],
+["Power Grid",2004,2,6,120,3.3,"auction route eco"],["Ra",1999,2,5,60,2.3,"auction set push"],
+["For Sale",1997,3,6,20,1.3,"auction family"],["Modern Art",1992,3,5,45,2.3,"auction trade"],
+["Orléans",2014,2,4,90,3.0,"bag engine worker medieval"],["The Quacks of Quedlinburg",2018,2,4,45,1.9,"bag push family"],
+["Can't Stop",1980,2,4,30,1.2,"dice push family"],["Heat: Pedal to the Metal",2022,1,6,60,2.2,"hand race push"],
+["Flamme Rouge",2016,2,4,45,1.7,"hand race family"],["Camel Up",2014,3,8,30,1.4,"race bet party family"],
+["Cartographers",2019,1,8,45,1.9,"rollwrite puzzle fantasy"],["Welcome To...",2018,1,8,25,1.8,"rollwrite puzzle city"],
+["That's Pretty Clever!",2018,1,4,30,1.9,"rollwrite dice puzzle"],["Railroad Ink",2018,1,6,30,1.5,"rollwrite trains route puzzle dice"],
+["Sagrada",2017,1,4,40,1.9,"dice draft puzzle"],["Calico",2020,1,4,45,2.2,"tile puzzle"],
+["Isle of Skye",2015,2,5,60,2.2,"tile auction medieval"],["Suburbia",2012,1,4,90,2.8,"tile city eco"],
+["The Castles of Burgundy",2011,1,4,90,3.0,"dice tile medieval engine"],["A Feast for Odin",2016,1,4,120,3.8,"worker polyomino medieval"],
+["Bärenpark",2017,2,4,45,1.7,"polyomino puzzle family"],["Tzolk'in",2012,2,4,90,3.7,"worker engine"],
+["Underwater Cities",2018,1,4,150,3.2,"engine hand scifi city"],["Gaia Project",2017,1,4,150,4.4,"engine scifi asym civ"],
+["Terra Mystica",2012,2,5,150,4.0,"engine asym area fantasy"],["Through the Ages",2015,2,4,120,4.4,"civ engine hand"],
+["Clans of Caledonia",2017,1,4,120,3.5,"engine trade eco farming"],["Race for the Galaxy",2007,2,4,45,3.0,"engine hand scifi role"],
+["Res Arcana",2019,2,4,45,2.6,"engine hand fantasy draft"],["Sheriff of Nottingham",2014,3,6,60,1.6,"bluff party trade negotiation"],
+["Cosmic Encounter",2008,3,5,120,2.6,"negotiation scifi asym bluff"],["Diplomacy",1959,2,7,360,3.5,"negotiation war area"],
+["Battlestar Galactica",2008,3,6,180,3.3,"social coop bluff scifi"],["Blood on the Clocktower",2022,5,20,60,3.0,"social deduction bluff party"],
+["Decrypto",2018,3,8,45,1.8,"party words deduction"],["Telestrations",2009,4,8,30,1.0,"party words"],
+["Skull",2011,3,6,30,1.1,"bluff party push"],["Citadels",2000,2,8,60,2.1,"role bluff hand medieval"],
+["Cryptid",2018,3,5,50,2.2,"deduction"],["Chronicles of Crime",2018,1,4,90,2.0,"coop deduction"],
+["Sherlock Holmes Consulting Detective",1981,1,8,120,2.6,"coop deduction words"],["Parks",2019,1,5,60,2.2,"set nature"],
+["Photosynthesis",2017,2,4,60,2.3,"abstract nature"],["Meadow",2021,1,4,90,2.5,"engine nature set"],
+["Earth",2023,1,5,90,2.9,"engine nature tile"],["Sky Team",2023,2,2,15,2.0,"coop dice duel"],
+["Dorfromantik: The Board Game",2022,1,6,40,1.3,"coop tile puzzle campaign"],["Marvel Champions",2019,1,4,90,2.9,"coop deck"],
+["Brass: Lancashire",2007,2,4,120,3.9,"route eco trade hand"],["Tapestry",2019,1,5,120,2.9,"civ engine"],
+["Dune",2019,2,6,180,3.8,"asym area war negotiation scifi bluff"],["Lost Ruins of Arnak",2020,1,4,90,2.9,"deck worker explore"],
+["Flip 7",2024,3,18,20,1.0,"push hand family party"],["Cubitos",2021,2,4,45,2.0,"push dice race engine"],
+["Incan Gold",2005,3,8,20,1.1,"push party family explore"],["Port Royal",2014,2,5,30,1.6,"push set engine trade"],
+["Celestia",2015,2,6,30,1.2,"push bluff family"],["Lucky Numbers",2018,1,4,20,1.2,"puzzle abstract family"],
+["Dice Forge",2017,2,4,45,1.9,"dice engine"],["Ganz schön clever: Twice as Clever",2019,1,4,30,2.0,"rollwrite dice puzzle"],
+["Fantastic Factories",2019,1,5,60,2.1,"dice engine worker puzzle"],["Seasons",2012,2,4,60,2.8,"dice draft engine fantasy"],
+["Sagrada Artisans",2024,1,4,45,2.3,"dice draft puzzle"],["Dice Throne",2018,2,6,40,2.0,"dice push duel"],["Qwixx",2012,2,5,15,1.1,"rollwrite dice push puzzle family"],
+["Next Station: London",2022,1,4,25,1.4,"rollwrite route puzzle push"],["Tiny Towns",2019,1,6,45,2.0,"puzzle city"]
+].filter((g,i,a)=>a.findIndex(x=>x[0]===g[0])===i).map(([name,year,min,max,time,weight,t])=>({name,year,min,max,time,weight,tags:t.split(' ')}));
+
+const TAGNAME={engine:"engine building",worker:"worker placement",deck:"deck building",area:"area control",coop:"co-operative play",tile:"tile laying",draft:"card drafting",set:"set collection",route:"route building",dice:"dice",bluff:"bluffing",social:"social play",party:"party fun",words:"word play",eco:"economic strategy",civ:"civilisation building",war:"conflict",scifi:"sci-fi",fantasy:"fantasy",nature:"nature theme",trains:"trains",trade:"trading",puzzle:"puzzly choices",rollwrite:"roll-and-write",legacy:"legacy",campaign:"campaign play",auction:"auctions",push:"push-your-luck",abstract:"abstract strategy",family:"family-friendly",polyomino:"polyomino puzzles",hand:"hand management",trick:"trick taking",deduction:"deduction",asym:"asymmetric factions",explore:"exploration",horror:"horror",medieval:"medieval theme",farming:"farming",city:"city building",dungeon:"dungeon crawling",role:"role selection",bag:"bag building",race:"racing",bet:"betting",negotiation:"negotiation",duel:"two-player duels"};
+
+const df={};G.forEach(g=>g.tags.forEach(t=>df[t]=(df[t]||0)+1));
+const idf=t=>Math.log(G.length/(df[t]||1));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const find=s=>{const n=norm(s);return G.find(g=>norm(g.name)===n)||(n.length>3&&G.find(g=>norm(g.name).startsWith(n)))||null};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+let state={titles:[],players:'',time:'',weight:'',count:'8',results:null,source:''};
+
+/* ---------- filters ---------- */
+function passes(g,f){
+  if(f.players){const p=+f.players;if(p===3){if(g.max<3||g.min>4)return false}else if(p===5){if(g.max<5)return false}else if(g.min>p||g.max<p)return false}
+  if(f.time&&g.time>+f.time)return false;
+  if(f.weight==='light'&&g.weight>2.2)return false;
+  if(f.weight==='medium'&&(g.weight<2.2||g.weight>3.3))return false;
+  if(f.weight==='heavy'&&g.weight<3.3)return false;
+  return true;
+}
+
+/* ---------- offline engine ---------- */
+function offline(titles,f){
+  const seeds=titles.map(find).filter(Boolean);
+  const unknown=titles.filter(t=>!find(t));
+  if(!seeds.length)return{recs:[],unknown};
+  /* Common ground: tags every seed has; else the two most distinctive tags of each seed, as a blend */
+  const GENERIC=['family','party','hand'];
+  const sig=s=>s.tags.filter(t=>!GENERIC.includes(t)).sort((a,b)=>idf(b)-idf(a)).slice(0,2);
+  const all=seeds[0].tags.filter(t=>seeds.every(s=>s.tags.includes(t))&&!GENERIC.includes(t));
+  const blend=seeds.length>1&&!all.length;
+  const target=blend?[...new Set(seeds.flatMap(sig))]:all.length?all:seeds[0].tags;
+  const aw=seeds.reduce((a,s)=>a+s.weight,0)/seeds.length, at=seeds.reduce((a,s)=>a+s.time,0)/seeds.length;
+  const out=G.filter(g=>!seeds.includes(g)&&passes(g,f)).map(g=>{
+    const hit=target.filter(t=>g.tags.includes(t));
+    /* how many of the user's games this one reflects through the common ground */
+    const cover=blend?seeds.filter(s=>sig(s).some(t=>g.tags.includes(t))).length:seeds.length;
+    const per=seeds.map(s=>g.tags.filter(t=>s.tags.includes(t)).reduce((a,t)=>a+idf(t),0));
+    let sc=hit.reduce((a,t)=>a+idf(t),0)*2+Math.min(...per)*1.5+per.reduce((a,b)=>a+b,0)/per.length;
+    sc-=Math.abs(g.weight-aw)*0.8+Math.abs(Math.log((g.time+10)/(at+10)))*0.5;
+    return{g,sc,hit,cover};
+  }).filter(x=>x.hit.length).sort((a,b)=>b.cover-a.cover||b.sc-a.sc).slice(0,+f.count);
+  return{unknown,
+    common:{summary:blend?`These games don't share a core mechanism, so these picks blend the signature parts of each: ${target.map(t=>TAGNAME[t]||t).join(' + ')}.`:`All of them are built around ${target.map(t=>TAGNAME[t]||t).join(', ')}.`,
+      traits:target.map(t=>({trait:TAGNAME[t]||t,detail:''})),
+      profiles:seeds.map(s=>({game:s.name,rules:'',mechanisms:s.tags.map(t=>TAGNAME[t]||t)}))},
+    recs:out.map(({g,hit})=>({
+    title:g.name,year:g.year,players:g.min===g.max?`${g.min}`:`${g.min}–${g.max}`,time:`${g.time} min`,weight:g.weight,
+    matched:hit.map(t=>TAGNAME[t]||t),
+    why:`Has ${hit.map(t=>TAGNAME[t]||t).join(' and ')}${hit.length===target.length&&target.length>1?', covering all the common ground':''}${Math.abs(g.weight-aw)<.5?', at a similar complexity':g.weight>aw?', and plays a step heavier':', and is lighter to learn'}.`
+  }))};
+}
+
+/* ---------- Claude engine ---------- */
+let sampleP=window.claude?.use?window.claude.use('sample'):Promise.resolve(null);
+const FW={light:'light (BGG weight under about 2.2)',medium:'medium (about 2.2–3.3)',heavy:'heavy (above about 3.3)'};
+async function askClaude(sample,titles,f){
+  const constraints=[
+    f.players&&`must support ${f.players==='3'?'3–4':f.players==='5'?'5 or more':f.players} player${f.players==='1'?' (solo mode)':'s'}`,
+    f.time&&`typical play time ${f.time} minutes or less`,
+    f.weight&&`complexity ${FW[f.weight]}`
+  ].filter(Boolean);
+  const lim=await sample.limits?.().catch(()=>null);
+  const canSearch=!!lim?.webSearch;
+  const prompt=`You are an expert board game designer and recommender. Recommend games by analysing RULES, not themes or popularity.
+The user enjoys: ${titles.map(t=>JSON.stringify(t)).join(', ')}.
+${canSearch?'If you are unsure how any of these games is played, search the web for its rules first.':''}
+
+Work in three steps and show each in the JSON:
+1. PROFILE each game from its rules: a one-sentence summary of a turn, its core mechanisms (e.g. push-your-luck, spatial puzzle, drafting, engine building, hidden information, take-that), the key decision a player makes each turn, where the tension comes from, how much players interact, and its rough weight and length.
+2. FIND THE COMMON GROUND: the rules-level traits that ALL the games share (mechanisms, decision types, tension sources, feel). If the games share little, say so and define the blend instead: a game that combines the signature trait of each one. Example: Flip 7 (push-your-luck card flipping) + Sagrada (spatial dice-placement puzzle) → push-your-luck WITH puzzle-like placement decisions, light and quick.
+3. RECOMMEND exactly ${f.count} other published games whose own rules deliver that common ground. Rank by how fully a game's rules combine ALL the shared traits; a game matching only one of the input games is a weak pick, so only use one if nothing better exists, and say so. Prefer games with a similar weight and length unless the constraints say otherwise. Never recommend a game the user listed or an expansion of one.
+${constraints.length?'Hard constraints: '+constraints.join('; ')+'.':''}
+
+Answer with JSON only, in this shape:
+{"unknown":["titles you could not identify"],
+ "profiles":[{"game":"user's title","rules":"one-sentence turn summary","mechanisms":["..."]}],
+ "common":{"summary":"one or two sentences on what these games share at the rules level","traits":[{"trait":"short name","detail":"how it shows up in each input game"}]},
+ "recommendations":[{"title":"","year":2020,"players":"1–4","time":"30–45 min","weight":2.0,"matched":["trait names from common.traits that this game delivers"],"why":"how this game's rules deliver those traits, in one or two sentences, naming the specific rule"}]}
+weight is BoardGameGeek complexity on a 1–5 scale.`;
+  const v=await sample.json(prompt,canSearch?{webSearch:true,modelTier:'complex'}:{modelTier:'complex'});
+  const arr=x=>Array.isArray(x)?x:[];
+  const recs=arr(v?.recommendations).slice(0,+f.count).map(r=>({title:String(r.title||''),year:r.year,players:r.players,time:r.time,weight:+r.weight||null,matched:arr(r.matched).map(String),why:r.why})).filter(r=>r.title);
+  const c=v?.common||{};
+  return{recs,unknown:arr(v?.unknown).map(String),
+    common:{summary:String(c.summary||''),traits:arr(c.traits).map(t=>({trait:String(t.trait||t),detail:String(t.detail||'')})),
+      profiles:arr(v?.profiles).map(p=>({game:String(p.game||''),rules:String(p.rules||''),mechanisms:arr(p.mechanisms).map(String)}))}};
+}
+
+/* ---------- UI: chips & suggestions ---------- */
+const q=$('q'),sugg=$('sugg');let sel=-1,items=[];
+function renderChips(){
+  $('chips').innerHTML=state.titles.map((t,i)=>`<span class="chip">${esc(t)}<button type="button" data-i="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join('');
+  $('goBtn').disabled=!state.titles.length;
+  snap();
+}
+function add(t){
+  t=(t||q.value).trim();if(!t)return;
+  const m=find(t);if(m&&norm(m.name)===norm(t))t=m.name;
+  if(!state.titles.some(x=>norm(x)===norm(t))&&state.titles.length<8)state.titles.push(t);
+  q.value='';closeSugg();renderChips();q.focus();
+}
+function closeSugg(){sugg.innerHTML='';items=[];sel=-1;q.setAttribute('aria-expanded','false')}
+function showSugg(){
+  const n=norm(q.value);if(n.length<2){closeSugg();return}
+  items=G.filter(g=>norm(g.name).includes(n)&&!state.titles.includes(g.name)).sort((a,b)=>norm(a.name).indexOf(n)-norm(b.name).indexOf(n)).slice(0,6);
+  sel=-1;
+  sugg.innerHTML=items.map((g,i)=>`<li role="option" id="o${i}" data-i="${i}" aria-selected="false">${esc(g.name)} <small>${g.year}</small></li>`).join('');
+  q.setAttribute('aria-expanded',items.length?'true':'false');
+}
+q.addEventListener('input',showSugg);
+q.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'&&items.length){e.preventDefault();sel=(sel+1)%items.length}
+  else if(e.key==='ArrowUp'&&items.length){e.preventDefault();sel=(sel-1+items.length)%items.length}
+  else if(e.key==='Enter'){e.preventDefault();add(sel>=0?items[sel].name:q.value);return}
+  else if(e.key==='Escape'){closeSugg();return}else return;
+  [...sugg.children].forEach((li,i)=>li.setAttribute('aria-selected',i===sel));
+});
+sugg.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();add(items[+li.dataset.i].name)}});
+q.addEventListener('blur',()=>setTimeout(closeSugg,120));
+$('addBtn').addEventListener('click',()=>add());
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.titles.splice(+b.dataset.i,1);renderChips()}});
+['fPlayers','fTime','fWeight','fCount'].forEach(id=>$(id).addEventListener('change',()=>{readF();snap()}));
+function readF(){state.players=$('fPlayers').value;state.time=$('fTime').value;state.weight=$('fWeight').value;state.count=$('fCount').value}
+
+/* ---------- results ---------- */
+function bgg(t){return 'https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q='+encodeURIComponent(t)}
+function renderResults(){
+  const r=state.results;if(!r)return;
+  const c=r.common;
+  $('common').innerHTML=c&&(c.summary||c.traits?.length)?`<h2>What your games have in common</h2>
+    ${c.summary?`<p>${esc(c.summary)}</p>`:''}
+    ${c.traits?.length?`<ul class="traits">${c.traits.map(t=>`<li>${esc(t.trait)}</li>`).join('')}</ul>`:''}
+    ${c.traits?.some(t=>t.detail)?`<ul class="tdetail">${c.traits.filter(t=>t.detail).map(t=>`<li><strong>${esc(t.trait)}:</strong> ${esc(t.detail)}</li>`).join('')}</ul>`:''}
+    ${c.profiles?.length?`<details><summary>How each game plays</summary><div class="prof">${c.profiles.map(p=>`<div><strong>${esc(p.game)}</strong>${p.rules?esc(p.rules)+'<br>':''}<small>${esc(p.mechanisms.join(' · '))}</small></div>`).join('')}</div></details>`:''}`:'';
+  if(!r.recs.length){$('results').innerHTML=`<div class="empty">No matches with those filters. Try loosening players, time or complexity.</div>`;return}
+  $('results').innerHTML=r.recs.map((x,i)=>`<article class="card"><span class="rank">#${i+1}</span>
+    <h3>${esc(x.title)} ${x.year?`<span>(${esc(x.year)})</span>`:''}</h3>
+    <div class="meta">${x.players?`<span>${esc(x.players)} players</span>`:''}${x.time?`<span>${esc(x.time)}</span>`:''}</div>
+    ${x.weight?`<div class="wt">Complexity <i><b style="width:${Math.min(100,Math.max(5,(+x.weight)/5*100))}%"></b></i> ${esc((+x.weight).toFixed(1))}/5</div>`:''}
+    ${x.matched?.length?`<div class="matched" aria-label="Shared traits">${x.matched.map(m=>`<span>✓ ${esc(m)}</span>`).join('')}</div>`:''}
+    ${x.because?`<p class="because">Because you like <strong>${esc(x.because)}</strong></p>`:''}
+    <p class="why">${esc(x.why)}</p>
+    <a href="${bgg(x.title)}" target="_blank" rel="noopener">Look it up on BoardGameGeek ↗</a></article>`).join('');
+  $('note').textContent=state.source==='claude'?'Analysis and recommendations by Claude, based on each game\'s rules. Details like play time and complexity are approximate, so check BoardGameGeek before buying.':'Claude wasn\'t available, so these come from a built-in list of about 130 games, matched on the mechanics your games share.';
+}
+function setStatus(t,err){$('status').textContent=t;$('status').className=err?'err':''}
+
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();if(q.value.trim())add();
+  if(!state.titles.length)return;
+  readF();
+  const f={players:state.players,time:state.time,weight:state.weight,count:state.count};
+  const titles=[...state.titles];
+  $('goBtn').disabled=true;
+  $('results').innerHTML=Array.from({length:Math.min(+f.count,6)},()=>'<div class="skel"></div>').join('');
+  $('note').textContent='';$('common').innerHTML='';
+  setStatus('Reading the rules of '+titles.join(', ')+' and finding what they share… this can take up to a minute.');
+  let res=null,src='claude',why='';
+  const sample=await Promise.race([sampleP,new Promise(r=>setTimeout(()=>r(null),4000))]);
+  if(sample){
+    try{res=await askClaude(sample,titles,f)}catch(err){why=err?.code==='rate_limited'?'Claude is busy right now, so':'Claude couldn\'t be reached, so';res=null}
+  }
+  if(!res||!res.recs.length){
+    src='offline';res=offline(titles,f);
+    if(!res.recs.length&&res.unknown.length===titles.length){
+      state.results=null;$('goBtn').disabled=false;
+      $('results').innerHTML=`<div class="empty">${esc(why||'Offline mode:')} I don't know ${esc(titles.join(', '))} yet. Try a well-known title from the suggestions.</div>`;
+      setStatus('');return;
+    }
+  }
+  state.results=res;state.source=src;
+  renderResults();
+  const unk=res.unknown?.length?` Couldn't identify: ${res.unknown.join(', ')}.`:'';
+  setStatus(`${res.recs.length} games like ${titles.join(', ')}.${why?' '+why+' these come from the built-in list.':''}${unk}`);
+  $('goBtn').disabled=false;snap();
+});
+
+/* ---------- keep state across reloads ---------- */
+function snap(){window.claude?.hot?.snapshot?.(()=>state)}
+function start(d){
+  if(d&&Array.isArray(d.titles))state={...state,...d};
+  $('fPlayers').value=state.players;$('fTime').value=state.time;$('fWeight').value=state.weight;$('fCount').value=state.count;
+  renderChips();
+  if(state.results){renderResults();setStatus(`${state.results.recs.length} games like ${state.titles.join(', ')}.`)}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

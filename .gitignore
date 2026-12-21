@@ -1,0 +1,32 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# BGG downloads and cached responses
+data/raw/
+
+# Copyrighted rulebooks
+rulebooks/
+
+# Rules summaries are personal use only (the style guide is fine to keep)
+summaries/*
+!summaries/STYLE.md
+
+# Python and Windows clutter
+__pycache__/
+*.pyc
+.venv/
+Thumbs.db
+desktop.ini
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Private planning notes: stay on this laptop
+BRIEF.md
+CHARACTERS.md
+CLAUDE.md
+
+# Artwork in progress (finished artwork for the site goes in docs/)
+assets/
