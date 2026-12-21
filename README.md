@@ -4,7 +4,7 @@ A free website that recommends board games by how they play.
 
 ## Where things stand
 
-The project folder is set up. The Stage 1 data script is written and tested with made-up data, but hasn't been run on real BGG data yet. The website hasn't been built.
+The project folder is set up. The Stage 1 data script is written and tested with made-up data, but hasn't collected real game details yet (it's waiting for a BGG token). The matching engine works, using about 130 hand-tagged games as stand-in data. The website hasn't been built.
 
 The laptop needs two free programs, both already installed: Git (saves snapshots of the project) and Python 3.13 (runs the scripts).
 
@@ -16,6 +16,7 @@ The laptop needs two free programs, both already installed: Git (saves snapshots
 | `assets/` | Artwork in progress (private, not in git) |
 | `scripts/` | Programs that run on the laptop to build the data |
 | `data/raw/` | BoardGameGeek downloads (private, not in git) |
+| `data/own/` | Our own game data, separate from BGG's |
 | `data/profiles/` | Our own description of how each game plays |
 | `rulebooks/` | Rulebook PDFs (private, not in git) |
 | `summaries/` | Rules summaries (private, not in git) |
@@ -46,6 +47,17 @@ The result is `data/games.json`. You can stop with Ctrl+C at any time and run th
 To change the number of games, edit `NUMBER_OF_GAMES` near the top of `scripts/fetch_bgg.py`.
 
 To test the script without contacting BGG, run `python -m unittest discover tests`.
+
+## Checking the recommendations
+
+| Command | What it does |
+| --- | --- |
+| `python scripts/try_searches.py` | Prints results for every search listed in `tests/searches.txt` |
+| `python scripts/try_searches.py "Flip 7" "Sagrada"` | Tries your own search |
+
+It uses BGG's data once `data/games.json` exists, and our own hand-tagged games until then. Add `--data own` to use our own games either way.
+
+The settings that shape the results, such as how much theme matters, are near the top of `scripts/recommender.py`.
 
 ## Running the site on your laptop
 

@@ -1,0 +1,7 @@
+# Searches to check by eye. One per line: games joined with " + ", then " | ",
+# then what the results should mostly be.
+Flip 7 + Sagrada | Push-your-luck games with puzzle or placement elements
+Wingspan | Engine builders, nature themes, medium weight
+Codenames | Word and party games
+Gloomhaven + Spirit Island | Heavy co-operative games
+Azul + Patchwork | Light abstract or spatial puzzles

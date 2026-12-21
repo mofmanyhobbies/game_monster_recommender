@@ -1,0 +1,161 @@
+"""Tests for the matching engine. Run from the project folder with:
+
+    python -m unittest discover tests
+"""
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import recommender  # noqa: E402
+from recommender import Recommender, load_bgg, load_own, passes  # noqa: E402
+
+
+def game(name, traits, weight=2.0, time=30, players=(2, 4)):
+    kinds = {t: "theme" if t.startswith("theme") else "mechanism" for t in traits}
+    return {"id": name, "name": name, "year": 2020, "min_players": players[0],
+            "max_players": players[1], "playing_time": time, "weight": weight, "traits": kinds}
+
+
+def names(result):
+    return [pick["game"]["name"] for pick in result["picks"]]
+
+
+class EngineTests(unittest.TestCase):
+    def engine(self, *games):
+        # Filler games make the traits under test reasonably rare.
+        filler = [game(f"Filler {i}", [f"other {i}"]) for i in range(20)]
+        return Recommender(list(games) + filler)
+
+    def search(self, engine, *titles, **options):
+        return engine.recommend([engine.find(t) for t in titles], **options)
+
+    def test_game_matching_both_beats_game_matching_one(self):
+        engine = self.engine(
+            game("A", ["push", "cards"]), game("B", ["puzzle", "dice"]),
+            game("Both", ["push", "puzzle"]), game("Only A", ["push", "cards"]))
+        result = self.search(engine, "A", "B")
+        self.assertFalse(result["shared"])
+        self.assertEqual(names(result), ["Both", "Only A"])
+        self.assertIn("push (like A)", result["picks"][0]["reason"])
+        self.assertIn("puzzle (like B)", result["picks"][0]["reason"])
+        self.assertIn("Doesn't share anything with B", result["picks"][1]["reason"])
+
+    def test_rare_trait_beats_common_trait(self):
+        common = [game(f"C{i}", ["common"]) for i in range(8)]
+        engine = self.engine(game("A", ["common", "rare"]), game("Rare", ["rare"]), *common)
+        self.assertEqual(names(self.search(engine, "A"))[0], "Rare")
+
+    def test_how_it_plays_beats_theme(self):
+        engine = self.engine(game("A", ["push", "theme x"]), game("Theme", ["theme x"]),
+                             game("Plays", ["push"]))
+        self.assertEqual(names(self.search(engine, "A")), ["Plays", "Theme"])
+
+    def test_shared_theme_alone_is_not_common_ground(self):
+        engine = self.engine(game("A", ["push", "theme x"]), game("B", ["puzzle", "theme x"]))
+        self.assertFalse(self.search(engine, "A", "B")["shared"])
+
+    def test_shared_trait_is_common_ground(self):
+        engine = self.engine(game("A", ["co-op", "cards"]), game("B", ["co-op", "dice"]))
+        result = self.search(engine, "A", "B")
+        self.assertTrue(result["shared"])
+        self.assertEqual(result["common_ground"], ["co-op"])
+
+    def test_much_heavier_or_longer_games_rank_lower(self):
+        engine = self.engine(game("A", ["push"]), game("Heavy", ["push"], weight=4.5),
+                             game("Long", ["push"], time=240), game("Similar", ["push"]))
+        result = self.search(engine, "A")
+        self.assertEqual(names(result)[0], "Similar")
+        reasons = {p["game"]["name"]: p["reason"] for p in result["picks"]}
+        self.assertIn("more complex", reasons["Heavy"])
+
+    def test_missing_details_do_not_break_scoring(self):
+        engine = self.engine(game("A", ["push"], weight=None, time=None),
+                             game("B", ["push"], weight=None, time=None), game("C", ["push"]))
+        self.assertEqual(names(self.search(engine, "A")), ["B", "C"])
+
+    def test_chosen_games_are_never_recommended_and_count_is_respected(self):
+        engine = self.engine(*[game(f"G{i}", ["push"]) for i in range(9)])
+        result = names(self.search(engine, "G0", "G1", count=5))
+        self.assertEqual(len(result), 5)
+        self.assertFalse({"G0", "G1"} & set(result))
+
+    def test_game_without_traits(self):
+        engine = self.engine(game("Empty", []), game("A", ["push"]))
+        self.assertEqual(names(self.search(engine, "Empty")), [])
+
+    def test_filters(self):
+        sample = game("A", ["push"], weight=2.5, time=60, players=(2, 4))
+        self.assertTrue(passes(sample, players=(3, 4), max_time=60, complexity="medium"))
+        self.assertFalse(passes(sample, players=(5, 99)))
+        self.assertFalse(passes(sample, players=(1, 1)))
+        self.assertFalse(passes(sample, max_time=30))
+        self.assertFalse(passes(sample, complexity="light"))
+        self.assertFalse(passes(game("B", [], time=None), max_time=30))
+
+    def test_find_ignores_accents_punctuation_and_case(self):
+        engine = self.engine(game("Azul: Summer", []), game("Azul", []), game("Bärenpark", []))
+        self.assertEqual(engine.find("AZUL!")["name"], "Azul")
+        self.assertEqual(engine.find("barenpark")["name"], "Bärenpark")
+        self.assertEqual(engine.find("azul s")["name"], "Azul: Summer")
+        self.assertIsNone(engine.find("Nothing"))
+        self.assertIsNone(engine.find("!"))
+
+
+class DataTests(unittest.TestCase):
+    def test_both_sources_give_the_same_format(self):
+        record = {"id": 7, "name": "X", "year": 2020, "min_players": 1, "max_players": 2,
+                  "best_players": [], "playing_time": 30, "weight": 2.0, "rank": 1, "rating": 8.0,
+                  "bayes_rating": 7.0, "mechanics": ["Dice Rolling"], "categories": ["Animals"],
+                  "designers": []}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "games.json"
+            path.write_text(json.dumps({"games": [record]}))
+            bgg = load_bgg(path)[0]
+        self.assertEqual(bgg["traits"], {"Animals": "theme", "Dice Rolling": "mechanism"})
+        own = load_own()
+        self.assertEqual(set(bgg), set(own[0]))
+        self.assertEqual(len({g["id"] for g in own}), len(own))
+        kinds = {kind for g in own for kind in g["traits"].values()}
+        self.assertLessEqual(kinds, set(recommender.KIND_STRENGTH))
+
+
+class BriefSearchTests(unittest.TestCase):
+    """The searches in the brief, checked against our own hand-tagged games."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.engine = Recommender(load_own())
+
+    def top(self, *titles, count=5):
+        result = self.engine.recommend([self.engine.find(t) for t in titles], count=count)
+        return [pick["game"] for pick in result["picks"]]
+
+    def test_flip_7_and_sagrada(self):
+        top = self.top("Flip 7", "Sagrada")
+        self.assertTrue(all("push-your-luck" in g["traits"] for g in top))
+        self.assertLessEqual({"push-your-luck", "puzzly choices"}, set(top[0]["traits"]))
+
+    def test_wingspan(self):
+        top = self.top("Wingspan")
+        self.assertTrue(all("engine building" in g["traits"] for g in top))
+        self.assertGreaterEqual(sum("nature theme" in g["traits"] for g in top), 2)
+
+    def test_codenames(self):
+        self.assertGreaterEqual(
+            sum(bool({"word play", "party fun"} & set(g["traits"])) for g in self.top("Codenames")), 4)
+
+    def test_gloomhaven_and_spirit_island(self):
+        top = self.top("Gloomhaven", "Spirit Island")
+        self.assertGreaterEqual(sum("co-operative play" in g["traits"] for g in top), 4)
+
+    def test_azul_and_patchwork(self):
+        top = self.top("Azul", "Patchwork")
+        self.assertTrue(all("puzzly choices" in g["traits"] and g["weight"] < 2.5 for g in top))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,261 @@
+"""The matching engine: finds games that play like the ones you name.
+
+It works in four steps:
+  1. Describe every game as a set of traits. Rarer traits are worth more, and
+     how a game plays is worth more than its theme.
+  2. Find what the chosen games have in common, or blend their most
+     distinctive traits if they share nothing important.
+  3. Score every other game by how well it reflects EACH chosen game. The
+     worst-reflected one counts most, so matching only one game ranks low.
+  4. Explain each pick from the traits it shares.
+
+The engine never looks at where the data came from. Each source (BGG, or our
+own layer) has a small loader that turns it into the same format, so one can
+be swapped for another.
+"""
+
+import json
+import math
+import unicodedata
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BGG_FILE = ROOT / "data" / "games.json"
+OWN_FILE = ROOT / "data" / "own" / "games.json"
+
+# ---------- Settings that change the results ----------
+KIND_STRENGTH = {
+    "rulebook": 2.0,    # from our rulebook profiles (Stage 4)
+    "mechanism": 1.0,   # how the game works
+    "style": 0.5,       # what sort of game it is, such as "party fun"
+    "theme": 0.6,       # what it's about, such as "nature"
+}
+SHARED_BOOST = 3.0      # extra importance for traits your games share
+WORST_MATCH_SHARE = 0.65  # how much the least-reflected game decides the score
+FOCUS_SHARE = 0.2       # how much to favour games without lots of unrelated traits
+SHARED_ENOUGH = 0.2     # how much must be shared to count as common ground
+WEIGHT_PENALTY = 0.08   # per complexity point outside your games' range
+TIME_PENALTY = 0.06     # each time the length doubles (or halves) outside it
+# ------------------------------------------------------
+
+LIGHT_UP_TO = 2.2       # complexity filter bands, as in the prototype
+HEAVY_FROM = 3.3
+
+
+# ---------- Loading data into one common format ----------
+# Each game: id, name, year, min_players, max_players, playing_time, weight,
+# and traits as {label: kind}.
+
+def load_bgg(path=BGG_FILE):
+    games = []
+    for record in json.loads(Path(path).read_text(encoding="utf-8"))["games"]:
+        traits = {name: "theme" for name in record["categories"]}
+        traits.update({name: "mechanism" for name in record["mechanics"]})
+        games.append(common_format(record, record["id"], traits))
+    return games
+
+
+def load_own(path=OWN_FILE):
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    names = data["traits"]
+    return [
+        common_format(record, record["bgg_id"],
+                      {names[t]["label"]: names[t]["kind"] for t in record["traits"]})
+        for record in data["games"]
+    ]
+
+
+def common_format(record, game_id, traits):
+    fields = ("name", "year", "min_players", "max_players", "playing_time", "weight")
+    return {"id": game_id, **{field: record[field] for field in fields}, "traits": traits}
+
+
+def simplify(title):
+    """'Bärenpark!' and 'barenpark' should count as the same title."""
+    letters = unicodedata.normalize("NFKD", title.casefold())
+    return "".join(c for c in letters if c.isalnum())
+
+
+# ---------- The engine ----------
+
+class Recommender:
+    def __init__(self, games):
+        self.games = games
+        counts = Counter(trait for game in games for trait in game["traits"])
+        self.rarity = {trait: math.log(len(games) / n) for trait, n in counts.items()}
+
+    def find(self, title):
+        """The game with this title, or failing that one that starts with it."""
+        wanted = simplify(title)
+        if not wanted:
+            return None
+        starts_with = None
+        for game in self.games:
+            name = simplify(game["name"])
+            if name == wanted:
+                return game
+            if starts_with is None and len(wanted) > 3 and name.startswith(wanted):
+                starts_with = game
+        return starts_with
+
+    def value(self, game, trait):
+        return self.rarity[trait] * KIND_STRENGTH[game["traits"][trait]]
+
+    def ranked_traits(self, game, traits):
+        return sorted(traits, key=lambda t: (-self.value(game, t), t))
+
+    def common_ground(self, chosen):
+        """Returns (are they truly shared?, the traits to show)."""
+        first = chosen[0]
+        if len(chosen) == 1:
+            return True, self.ranked_traits(first, first["traits"])
+        shared = [t for t in first["traits"] if all(t in g["traits"] for g in chosen)]
+        shared_value = sum(self.value(first, t) for t in shared)
+        typical = sum(self.value(g, t) for g in chosen for t in g["traits"]) / len(chosen)
+        about_play = any(first["traits"][t] != "theme" for t in shared)
+        if about_play and shared_value >= SHARED_ENOUGH * typical:
+            return True, self.ranked_traits(first, shared)
+        blend = []
+        for game in chosen:
+            for trait in self.ranked_traits(game, game["traits"])[:2]:
+                if trait not in blend:
+                    blend.append(trait)
+        return False, blend
+
+    def importance(self, chosen):
+        """For each chosen game, how much each of its traits matters."""
+        tables = []
+        for game in chosen:
+            table = {}
+            for trait in game["traits"]:
+                others = sum(trait in g["traits"] for g in chosen) - 1
+                boost = SHARED_BOOST * others / (len(chosen) - 1) if others else 0
+                table[trait] = self.value(game, trait) * (1 + boost)
+            tables.append(table)
+        return tables
+
+    def score(self, game, chosen, tables):
+        """0 means nothing in common. Close to 1 means nearly everything."""
+        coverage = []
+        for table in tables:
+            total = sum(table.values())
+            matched = sum(v for trait, v in table.items() if trait in game["traits"])
+            coverage.append(matched / total if total else 0)
+        average = sum(coverage) / len(coverage)
+        score = WORST_MATCH_SHARE * min(coverage) + (1 - WORST_MATCH_SHARE) * average
+        if not score:
+            return 0
+
+        everything = sum(self.value(game, t) for t in game["traits"])
+        related = sum(self.value(game, t) for t in game["traits"]
+                      if any(t in table for table in tables))
+        focus = related / everything if everything else 0
+        score *= 1 - FOCUS_SHARE + FOCUS_SHARE * focus
+
+        score -= WEIGHT_PENALTY * outside_range(game, chosen, "weight")
+        score -= TIME_PENALTY * outside_range(game, chosen, "playing_time", math.log2)
+        return score
+
+    def recommend(self, chosen, count=8, players=None, max_time=None, complexity=None):
+        """Returns the common ground and the best matches for the chosen games."""
+        shared, ground = self.common_ground(chosen)
+        tables = self.importance(chosen)
+        chosen_ids = {g["id"] for g in chosen}
+        scored = []
+        for game in self.games:
+            if game["id"] in chosen_ids or not passes(game, players, max_time, complexity):
+                continue
+            score = self.score(game, chosen, tables)
+            if score > 0:
+                scored.append((score, game))
+        scored.sort(key=lambda pair: (-pair[0], pair[1]["name"]))
+        return {
+            "shared": shared,
+            "common_ground": ground,
+            "picks": [
+                {"game": game, "score": round(score, 3), **self.explain(game, chosen, tables)}
+                for score, game in scored[:count]
+            ],
+        }
+
+    def explain(self, game, chosen, tables):
+        """The traits a pick shares, and a sentence built only from them."""
+        importance = {}
+        for table in tables:
+            for trait, value in table.items():
+                if trait in game["traits"]:
+                    importance[trait] = max(value, importance.get(trait, 0))
+        ordered = sorted(importance, key=lambda t: (-importance[t], t))
+
+        # Mention at least one trait from each chosen game it reflects.
+        mentioned = []
+        for table in tables:
+            best = next((t for t in ordered if t in table), None)
+            if best and best not in mentioned:
+                mentioned.append(best)
+        for trait in ordered:
+            if len(mentioned) >= max(3, len(chosen)):
+                break
+            if trait not in mentioned:
+                mentioned.append(trait)
+        mentioned.sort(key=ordered.index)
+
+        parts = []
+        for trait in mentioned:
+            sources = [g["name"] for g in chosen if trait in g["traits"]]
+            credit = f" (like {join_words(sources)})" if len(sources) < len(chosen) else ""
+            parts.append(trait + credit)
+        reason = f"Has {join_words(parts)}{compare_weight(game, chosen)}."
+        missing = [g["name"] for g, table in zip(chosen, tables)
+                   if not any(t in game["traits"] for t in table)]
+        if missing:
+            reason += f" Doesn't share anything with {join_words(missing)}."
+        return {"matched": mentioned, "reason": reason}
+
+
+def outside_range(game, chosen, field, scale=float):
+    """How far a game falls outside the range the chosen games cover."""
+    known = [scale(g[field]) for g in chosen if g[field]]
+    if not known or not game[field]:
+        return 0
+    value = scale(game[field])
+    return max(min(known) - value, value - max(known), 0)
+
+
+def compare_weight(game, chosen):
+    known = [g["weight"] for g in chosen if g["weight"]]
+    if not known or not game["weight"]:
+        return ""
+    if game["weight"] > max(known) + 0.5:
+        return ", but is more complex"
+    if game["weight"] < min(known) - 0.5:
+        return ", but is simpler"
+    return ", at a similar complexity"
+
+
+def passes(game, players=None, max_time=None, complexity=None):
+    """Apply the filters. players is a (fewest, most) range, such as (3, 4).
+
+    A game with a missing detail is left out when that detail is filtered on.
+    """
+    if players:
+        fewest, most = game["min_players"], game["max_players"]
+        if not fewest or not most or most < players[0] or fewest > players[1]:
+            return False
+    if max_time and (not game["playing_time"] or game["playing_time"] > max_time):
+        return False
+    if complexity:
+        weight = game["weight"]
+        if not weight:
+            return False
+        band = "light" if weight <= LIGHT_UP_TO else "medium" if weight < HEAVY_FROM else "heavy"
+        if band != complexity:
+            return False
+    return True
+
+
+def join_words(words):
+    if len(words) < 2:
+        return "".join(words)
+    return f"{', '.join(words[:-1])} and {words[-1]}"
