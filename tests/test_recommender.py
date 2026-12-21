@@ -58,6 +58,12 @@ class EngineTests(unittest.TestCase):
         engine = self.engine(game("A", ["push", "theme x"]), game("B", ["puzzle", "theme x"]))
         self.assertFalse(self.search(engine, "A", "B")["shared"])
 
+    def test_shared_theme_does_not_drown_out_how_games_play(self):
+        engine = self.engine(
+            game("A", ["push", "theme x"]), game("B", ["puzzle", "theme x"]),
+            game("Theme", ["theme x"]), game("Plays", ["push", "puzzle"]))
+        self.assertEqual(names(self.search(engine, "A", "B")), ["Plays", "Theme"])
+
     def test_shared_trait_is_common_ground(self):
         engine = self.engine(game("A", ["co-op", "cards"]), game("B", ["co-op", "dice"]))
         result = self.search(engine, "A", "B")
@@ -71,6 +77,11 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(names(result)[0], "Similar")
         reasons = {p["game"]["name"]: p["reason"] for p in result["picks"]}
         self.assertIn("more complex", reasons["Heavy"])
+
+    def test_too_heavy_is_worse_than_too_light(self):
+        engine = self.engine(game("A", ["push"], weight=3.0), game("Heavy", ["push"], weight=4.5),
+                             game("Light", ["push"], weight=1.5))
+        self.assertEqual(names(self.search(engine, "A")), ["Light", "Heavy"])
 
     def test_missing_details_do_not_break_scoring(self):
         engine = self.engine(game("A", ["push"], weight=None, time=None),
@@ -138,6 +149,11 @@ class BriefSearchTests(unittest.TestCase):
         top = self.top("Flip 7", "Sagrada")
         self.assertTrue(all("push-your-luck" in g["traits"] for g in top))
         self.assertLessEqual({"push-your-luck", "puzzly choices"}, set(top[0]["traits"]))
+
+    def test_trading_means_trading_between_players(self):
+        traits = self.engine.find("Splendor")["traits"]
+        self.assertNotIn("trading between players", traits)
+        self.assertIn("trading between players", self.engine.find("Catan")["traits"])
 
     def test_wingspan(self):
         top = self.top("Wingspan")

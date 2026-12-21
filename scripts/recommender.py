@@ -36,6 +36,7 @@ WORST_MATCH_SHARE = 0.65  # how much the least-reflected game decides the score
 FOCUS_SHARE = 0.2       # how much to favour games without lots of unrelated traits
 SHARED_ENOUGH = 0.2     # how much must be shared to count as common ground
 WEIGHT_PENALTY = 0.08   # per complexity point outside your games' range
+HEAVIER_PENALTY = 0.08  # extra for more complex games, growing with the size of the jump
 TIME_PENALTY = 0.06     # each time the length doubles (or halves) outside it
 # ------------------------------------------------------
 
@@ -123,14 +124,22 @@ class Recommender:
                     blend.append(trait)
         return False, blend
 
-    def importance(self, chosen):
-        """For each chosen game, how much each of its traits matters."""
+    def importance(self, chosen, shared):
+        """For each chosen game, how much each of its traits matters.
+
+        Traits your games share are boosted. If the games have no real common
+        ground, a shared style or theme (such as "family-friendly play") isn't
+        boosted, or it would drown out how the games play.
+        """
         tables = []
         for game in chosen:
             table = {}
             for trait in game["traits"]:
                 others = sum(trait in g["traits"] for g in chosen) - 1
-                boost = SHARED_BOOST * others / (len(chosen) - 1) if others else 0
+                about_play = game["traits"][trait] not in ("style", "theme")
+                boost = 0
+                if others and (shared or about_play):
+                    boost = SHARED_BOOST * others / (len(chosen) - 1)
                 table[trait] = self.value(game, trait) * (1 + boost)
             tables.append(table)
         return tables
@@ -153,14 +162,17 @@ class Recommender:
         focus = related / everything if everything else 0
         score *= 1 - FOCUS_SHARE + FOCUS_SHARE * focus
 
-        score -= WEIGHT_PENALTY * outside_range(game, chosen, "weight")
+        jump = outside_range(game, chosen, "weight")
+        score -= WEIGHT_PENALTY * jump
+        if jump and game["weight"] > max(g["weight"] for g in chosen if g["weight"]):
+            score -= HEAVIER_PENALTY * jump ** 2
         score -= TIME_PENALTY * outside_range(game, chosen, "playing_time", math.log2)
         return score
 
     def recommend(self, chosen, count=8, players=None, max_time=None, complexity=None):
         """Returns the common ground and the best matches for the chosen games."""
         shared, ground = self.common_ground(chosen)
-        tables = self.importance(chosen)
+        tables = self.importance(chosen, shared)
         chosen_ids = {g["id"] for g in chosen}
         scored = []
         for game in self.games:
