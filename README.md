@@ -4,7 +4,7 @@ A free website that recommends board games by how they play.
 
 ## Where things stand
 
-The project folder is set up. The data scripts and website haven't been built yet.
+The project folder is set up. The Stage 1 data script is written and tested with made-up data, but hasn't been run on real BGG data yet. The website hasn't been built.
 
 The laptop needs two free programs, both already installed: Git (saves snapshots of the project) and Python 3.13 (runs the scripts).
 
@@ -29,7 +29,23 @@ Tokens go in `.env` and nowhere else. Don't paste them into chat, and don't put 
 
 ## Refreshing the data
 
-To be written in Stage 1.
+You need two things first: BGG's [rankings file](https://boardgamegeek.com/data_dumps/bg_ranks) in `data/raw/` (leave it zipped if it's a zip), and your BGG token after `BGG_TOKEN=` in `.env`.
+
+Then open a terminal in this folder and run these, one at a time:
+
+| Command | What it does |
+| --- | --- |
+| `python scripts/fetch_bgg.py --check` | Shows the plan without downloading anything |
+| `python scripts/fetch_bgg.py --games 40` | A quick trial with 40 games |
+| `python scripts/fetch_bgg.py` | The full run: 3,000 games, about 15 minutes the first time |
+
+The result is `data/games.json`. You can stop with Ctrl+C at any time and run the command again to carry on.
+
+**Each month:** download a new rankings file into `data/raw/` and do the full run again. Ranks and ratings come from that file. Other details are only downloaded for new games and any last fetched over 90 days ago.
+
+To change the number of games, edit `NUMBER_OF_GAMES` near the top of `scripts/fetch_bgg.py`.
+
+To test the script without contacting BGG, run `python -m unittest discover tests`.
 
 ## Running the site on your laptop
 
