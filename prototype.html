@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f4ff,#12112a);--ink:light-dark(#17163a,#ecebff);--soft:light-dark(#55537a,#b3b1d9);--card:light-dark(#fff,#1d1c3d);--line:light-dark(#dcd9f2,#33325e);--hero:#2a2380;--y:#ffc93c;--r:#ff5a4e;--b:#3fb6ff;--g:#4fd18b}
+:root{color-scheme:light dark;--bg:light-dark(#f4faf8,#0a1d20);--ink:light-dark(#10292d,#e6f6f3);--soft:light-dark(#456064,#a6c5c2);--card:light-dark(#fff,#122d31);--line:light-dark(#d3e6e2,#28494d);--hero:#0b3f45;--on:#10292d;--y:#ffd97a;--r:#ff4f72;--t:#08d4c0;--g:#abe5a0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit}
-:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+:focus-visible{outline:3px solid light-dark(var(--hero),var(--y));outline-offset:2px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -22,40 +22,45 @@ button,input,select{font:inherit}
 
 <style>
 header{background:var(--hero);color:#fff;padding:34px 0 40px;position:relative;overflow:hidden}
+header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,var(--t) 25%,var(--r) 0 50%,var(--y) 0 75%,var(--g) 0)}
+.panel :focus-visible{outline-color:var(--hero)}
 header svg.deco{position:absolute;right:-30px;top:-10px;width:300px;opacity:.95;pointer-events:none}
+header .wrap{position:relative}
+@media (max-width:720px){header svg.deco{width:130px;right:-6px;top:6px}}
+@media (max-width:359px){header svg.deco{display:none}}
 h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;max-width:14ch}
-header p{margin:0 0 22px;color:#d9d6ff;max-width:44ch}
-.panel{background:#fff;color:#17163a;border-radius:18px;padding:16px;box-shadow:0 14px 40px #0004;position:relative}
+header p{margin:0 0 22px;color:#cdeee9;max-width:44ch}
+.panel{background:#fff;color:#10292d;border-radius:18px;padding:16px;box-shadow:0 14px 40px #0004;position:relative}
 .entry{display:flex;gap:8px;flex-wrap:wrap}
 .entry .field{flex:1 1 240px;position:relative}
-#q{width:100%;height:50px;border:2px solid #d4d1f0;border-radius:12px;padding:0 14px;font-size:17px;color:#17163a;background:#fff}
+#q{width:100%;height:50px;border:2px solid #6f9a96;border-radius:12px;padding:0 14px;font-size:17px;color:#10292d;background:#fff}
 #q:focus{border-color:var(--hero);outline:none}
 .btn{height:50px;border:0;border-radius:12px;padding:0 18px;font-weight:700;cursor:pointer}
-.add{background:#ecebff;color:#2a2380}
-.go{background:var(--r);color:#fff;flex:1 1 100%;font-size:18px;margin-top:12px}
+.add{background:#e0f3ef;color:#0b3f45}
+.go{background:var(--r);color:#26060e;flex:1 1 100%;font-size:18px;margin-top:12px}
 .go:disabled{opacity:.5;cursor:default}
-#sugg{position:absolute;left:0;right:0;top:54px;background:#fff;border:1px solid #d4d1f0;border-radius:12px;list-style:none;margin:0;padding:4px;z-index:5;box-shadow:0 10px 24px #0003;max-height:260px;overflow:auto}
+#sugg{position:absolute;left:0;right:0;top:54px;background:#fff;border:1px solid #6f9a96;border-radius:12px;list-style:none;margin:0;padding:4px;z-index:5;box-shadow:0 10px 24px #0003;max-height:260px;overflow:auto}
 #sugg:empty{display:none}
 #sugg li{padding:10px 12px;border-radius:8px;cursor:pointer}
-#sugg li[aria-selected=true],#sugg li:hover{background:#ecebff}
-#sugg small{color:#6b6990}
+#sugg li[aria-selected=true],#sugg li:hover{background:#e0f3ef}
+#sugg small{color:#4f6b6e}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--y);color:#2b2100;border-radius:999px;padding:6px 6px 6px 14px;font-weight:500}
 .chip button{border:0;background:#0001;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;color:inherit}
-.hint{font-size:14px;color:#6b6990;margin:8px 0 0}
+.hint{font-size:14px;color:#4f6b6e;margin:8px 0 0}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
-.filters label{font-size:13px;color:#55537a;display:grid;gap:4px}
-.filters select{height:44px;border:2px solid #d4d1f0;border-radius:10px;padding:0 10px;background:#fff;color:#17163a;font-size:16px}
+.filters label{font-size:13px;color:#456064;display:grid;gap:4px}
+.filters select{height:44px;border:2px solid #6f9a96;border-radius:10px;padding:0 10px;background:#fff;color:#10292d;font-size:16px}
 </style>
 <header>
   <svg class="deco" viewBox="0 0 300 220" aria-hidden="true">
     <g transform="rotate(-12 150 110)">
-      <rect x="150" y="30" width="78" height="78" rx="16" fill="#fff"/>
-      <circle cx="172" cy="52" r="8" fill="#2a2380"/><circle cx="206" cy="86" r="8" fill="#2a2380"/><circle cx="189" cy="69" r="8" fill="#2a2380"/>
+      <rect x="150" y="30" width="78" height="78" rx="16" fill="#08d4c0"/>
+      <circle cx="172" cy="52" r="8" fill="#0b3f45"/><circle cx="206" cy="86" r="8" fill="#0b3f45"/><circle cx="189" cy="69" r="8" fill="#0b3f45"/>
     </g>
-    <path d="M70 160c0-14 10-22 20-22s20 8 20 22c10 2 26 8 26 18 0 6-6 8-12 8l8 26H48l8-26c-6 0-12-2-12-8 0-10 16-16 26-18z" fill="#ffc93c"/>
-    <path d="M160 168c0-12 8-18 16-18s16 6 16 18c8 2 20 6 20 14 0 5-5 6-10 6l6 22h-64l6-22c-5 0-10-1-10-6 0-8 12-12 20-14z" fill="#ff5a4e"/>
-    <path d="M236 150c0-11 7-17 14-17s14 6 14 17c7 1 18 6 18 13 0 4-4 5-9 5l6 20h-58l6-20c-5 0-9-1-9-5 0-7 11-12 18-13z" fill="#3fb6ff"/>
+    <path d="M70 160c0-14 10-22 20-22s20 8 20 22c10 2 26 8 26 18 0 6-6 8-12 8l8 26H48l8-26c-6 0-12-2-12-8 0-10 16-16 26-18z" fill="#ffd97a"/>
+    <path d="M160 168c0-12 8-18 16-18s16 6 16 18c8 2 20 6 20 14 0 5-5 6-10 6l6 22h-64l6-22c-5 0-10-1-10-6 0-8 12-12 20-14z" fill="#ff4f72"/>
+    <path d="M236 150c0-11 7-17 14-17s14 6 14 17c7 1 18 6 18 13 0 4-4 5-9 5l6 20h-58l6-20c-5 0-9-1-9-5 0-7 11-12 18-13z" fill="#abe5a0"/>
   </svg>
   <div class="wrap">
     <h1>Find your next favourite game</h1>
@@ -82,35 +87,34 @@ header p{margin:0 0 22px;color:#d9d6ff;max-width:44ch}
 </header>
 
 <style>
-main{padding:28px 0 50px}
+main.wrap{padding:24px 18px 50px}
 #status{color:var(--soft);margin:0 0 16px;min-height:1.5em}
-#status.err{color:var(--r)}
+#status.err{color:light-dark(#b81f45,#ff8aa3)}
 .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative}
-.card .rank{position:absolute;top:-10px;left:14px;background:var(--hero);color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:14px}
-:root[data-theme=dark] .card .rank{background:var(--y);color:#2b2100}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card .rank{background:var(--y);color:#2b2100}}
+.card .rank{position:absolute;top:-10px;left:14px;background:var(--c,var(--t));color:var(--on);font-weight:800;border-radius:999px;padding:2px 10px;font-size:14px}
+.card:nth-child(4n+2){--c:var(--r)}.card:nth-child(4n+3){--c:var(--y)}.card:nth-child(4n+4){--c:var(--g)}
 .card h3{margin:6px 0 0;font-size:21px;line-height:1.2}
 .card h3 span{font-weight:400;color:var(--soft);font-size:15px}
 .meta{display:flex;flex-wrap:wrap;gap:6px}
-.meta span{font-size:13px;border-radius:8px;padding:3px 9px;background:light-dark(#ecebff,#2a2955);color:var(--ink)}
+.meta span{font-size:13px;border-radius:8px;padding:3px 9px;background:light-dark(#e6f3f0,#1f4246);color:var(--ink)}
 .wt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
 .wt i{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden;max-width:140px}
 .wt i b{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--y),var(--r))}
 .because{font-size:14px;color:var(--soft);margin:0}
 .because strong{color:var(--ink)}
 .why{margin:0}
-.card a{margin-top:auto;font-size:14px;color:light-dark(#2a2380,#9fd9ff);font-weight:500}
+.card a{margin-top:auto;font-size:14px;color:light-dark(#0b5a60,#5fe3d6);font-weight:500}
 .empty{border:2px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--soft)}
 .skel{height:220px;border-radius:16px;background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sh 1.2s infinite linear;border:1px solid var(--line)}
 @keyframes sh{to{background-position:-200% 0}}
 .note{font-size:13px;color:var(--soft);margin-top:22px}
-#common{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--y);border-radius:16px;padding:18px 20px;margin:0 0 24px}
+#common{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--t);border-radius:16px;padding:18px 20px;margin:0 0 24px}
 #common:empty{display:none}
 #common h2{margin:0 0 6px;font-size:22px;line-height:1.2}
 #common>p{margin:0 0 12px}
 .traits{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;padding:0;list-style:none}
-.traits li{background:var(--hero);color:#fff;border-radius:999px;padding:5px 12px;font-weight:500;font-size:14px}
+.traits li{background:var(--t);color:var(--on);border-radius:999px;padding:5px 12px;font-weight:500;font-size:14px}
 .tdetail{font-size:14px;color:var(--soft);margin:10px 0 0;padding-left:18px}
 #common details{margin-top:12px;font-size:14px}
 #common summary{cursor:pointer;font-weight:500;min-height:32px}
@@ -119,7 +123,7 @@ main{padding:28px 0 50px}
 .prof strong{display:block}
 .prof small{color:var(--soft)}
 .matched{display:flex;flex-wrap:wrap;gap:6px}
-.matched span{font-size:13px;font-weight:500;border-radius:999px;padding:3px 10px;background:var(--y);color:#2b2100}
+.matched span{font-size:13px;font-weight:500;border-radius:999px;padding:3px 10px;background:var(--g);color:var(--on)}
 </style>
 <main class="wrap">
   <p id="status" aria-live="polite"></p>
