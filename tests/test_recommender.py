@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import recommender  # noqa: E402
+from build_site import pick_expansions  # noqa: E402
 from recommender import Recommender, load_bgg, load_own, load_phrases, passes  # noqa: E402
 
 
@@ -97,9 +98,13 @@ class EngineTests(unittest.TestCase):
 
     def test_one_series_cannot_fill_the_list(self):
         versions = [game(f"Version {i}", ["push"], series=["Same"]) for i in range(4)]
-        engine = self.engine(game("A", ["push"], series=["Same"]), *versions,
-                             game("Other", ["push"], weight=2.5))
+        engine = self.engine(game("A", ["push"]), *versions, game("Other", ["push"], weight=2.5))
         self.assertEqual(names(self.search(engine, "A")), ["Version 0", "Other"])
+
+    def test_other_versions_of_a_chosen_game_are_not_recommended(self):
+        engine = self.engine(game("A", ["push"], series=["Same"]), game("Other", ["push"]),
+                             game("A Deluxe", ["push"], series=["Same"]))
+        self.assertEqual(names(self.search(engine, "A")), ["Other"])
 
     def test_shared_detail_alone_is_not_common_ground(self):
         a, b = game("A", ["push", "first player"]), game("B", ["puzzle", "first player"])
@@ -155,6 +160,19 @@ class DataTests(unittest.TestCase):
                            categories=["Dice", "Deduction", "Print & Play", "New Theme"])["traits"]
         self.assertEqual(traits, {"dice": "mechanism", "deduction": "mechanism",
                                   "Brand New Thing": "mechanism", "New Theme": "theme"})
+
+    def test_only_worthwhile_expansions_are_listed(self):
+        def add_on(name, ratings=500):
+            return {"id": 1, "name": name, "year": 2020, "ratings": ratings}
+        good = [add_on(f"Good {i}") for i in range(7)] + [add_on("X: Adventuring Party")]
+        records = [
+            {"id": 1, "expansions": [add_on("X: Promo Card"), add_on("X Fan-Kit"), *good]},
+            {"id": 2, "expansions": [add_on("Hardly known", 5)]},
+            {"id": 3, "expansions": good[-1:]}]
+        listed = pick_expansions(records)
+        self.assertEqual([name for _, name, _ in listed[1]], [f"Good {i}" for i in range(5)])
+        self.assertNotIn(2, listed)
+        self.assertEqual(listed[3], [[1, "X: Adventuring Party", 2020]])
 
     def test_phrase_book_has_no_clashes(self):
         """Only labels that truly mean the same may share a phrase."""

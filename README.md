@@ -86,6 +86,7 @@ After changing the game data or the matching settings, run `python scripts/build
 | `docs/engine.js` | The matching engine, running in the visitor's browser |
 | `docs/img/` | Logo and icons, copied unchanged from `assets/brand/`, plus the "Powered by BGG" logo BGG requires |
 | `docs/site.webmanifest` | Name and icons used when someone adds the site to their phone's home screen |
+| `docs/data/expansions.js` | Up to five expansions for each game. Made by the script, so don't edit it |
 | `docs/data/games.js` | The packaged game data. Made by the script, so don't edit it |
 
 The matching method exists twice: in `scripts/recommender.py` and `docs/engine.js`. To check they agree, run the build script and open `tests/engine_check.html`. It should say PASS.

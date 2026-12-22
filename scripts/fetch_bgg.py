@@ -107,6 +107,15 @@ def top_ranked_games(path, how_many):
     return ranked[:how_many]
 
 
+def read_expansions(path):
+    """Every expansion in the rankings file, by its BGG id."""
+    reader = csv.DictReader(io.StringIO(read_ranks_text(path), newline=""))
+    return {row["id"]: {"id": int(row["id"]), "name": row["name"],
+                        "year": whole_number(row.get("yearpublished")) or None,
+                        "ratings": whole_number(row.get("usersrated")) or 0}
+            for row in reader if row["is_expansion"].strip() == "1"}
+
+
 # ---------- Talking to BGG ----------
 
 class NoRedirects(urllib.request.HTTPRedirectHandler):
@@ -257,13 +266,15 @@ def best_player_counts(item):
     return [count for count, total in votes.items() if total == most] if most else []
 
 
-def make_record(item, row):
+def make_record(item, row, expansions):
     """BGG's values as they are. BGG uses 0 for 'unknown', which becomes null."""
     names = [n.get("value") for n in item.findall("name") if n.get("type") == "primary"]
 
     def links(kind):
         return [link.get("value") for link in item.findall("link") if link.get("type") == kind]
 
+    add_ons = [expansions[link.get("id")] for link in item.findall("link")
+               if link.get("type") == "boardgameexpansion" and link.get("id") in expansions]
     return {
         "id": int(item.get("id")),
         "name": names[0] if names else row["name"],
@@ -281,6 +292,7 @@ def make_record(item, row):
         "designers": links("boardgamedesigner"),
         # Such as "Game: Codenames", which links all the versions of a game.
         "families": [name for name in links("boardgamefamily") if name.startswith("Game: ")],
+        "expansions": sorted(add_ons, key=lambda e: (-e["ratings"], e["name"])),  # best known first
     }
 
 
@@ -296,7 +308,7 @@ def print_report(games, failed, names, out_of_date, skipped, wanted):
     if len(failed) > 20:
         print(f"  ...and {len(failed) - 20} more")
     gaps = {field: sum(g[field] in (None, []) for g in games) for field in (games[0] if games else {})
-            if field != "families"}  # most games aren't part of one
+            if field not in ("families", "expansions")}  # many games have none
     gaps = {field: count for field, count in gaps.items() if count}
     print("Games with missing details:" if gaps else "No missing details.")
     for field, count in gaps.items():
@@ -314,6 +326,7 @@ def run(root=ROOT, how_many=NUMBER_OF_GAMES, check_only=False, api_url=API_URL,
     rows = top_ranked_games(ranks_file, how_many)
     if not rows:
         raise StopRun(f"I couldn't find any ranked games in {ranks_file.name}.")
+    expansions = read_expansions(ranks_file)
     names = {int(row["id"]): row["name"] for row in rows}
     to_fetch = [i for i in names if needs_download(things_dir / f"{i}.xml", refresh_after_days)]
     requests = -(-len(to_fetch) // GAMES_PER_REQUEST)
@@ -346,7 +359,7 @@ def run(root=ROOT, how_many=NUMBER_OF_GAMES, check_only=False, api_url=API_URL,
         if item.get("type") == "boardgameexpansion":
             skipped += 1
             continue
-        games.append(make_record(item, row))
+        games.append(make_record(item, row, expansions))
     if not games:
         raise StopRun("No games could be collected, so games.json was left as it was.")
 

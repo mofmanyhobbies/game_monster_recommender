@@ -137,10 +137,11 @@ const GameEngine = (() => {
       return { matched, reason };
     }
 
-    /* The best picks, without letting one series fill the list. */
-    function limitSeries(sorted, count) {
+    /* The best picks, without letting one series fill the list. Other versions
+       of the chosen games are left out: see relatives() below. */
+    function limitSeries(sorted, count, chosen) {
       const picks = [];
-      const used = new Map();
+      const used = new Map(chosen.flatMap((g) => g.series.map((s) => [s, S.SERIES_LIMIT])));
       for (const pick of sorted) {
         if (picks.length === count) break;
         if (pick.game.series.some((s) => (used.get(s) || 0) >= S.SERIES_LIMIT)) continue;
@@ -174,9 +175,14 @@ const GameEngine = (() => {
         .map((game) => ({ game, score: scoreGame(game, chosen, tables) }))
         .filter((pick) => pick.score > 0)
         .sort((a, b) => b.score - a.score || byText(a.game.name, b.game.name));
-      const picks = limitSeries(scored, count)
+      const picks = limitSeries(scored, count, chosen)
         .map((pick) => ({ ...pick, ...explain(pick.game, chosen, tables) }));
       return { shared, commonGround: ground, picks };
+    }
+
+    /* Other versions of a game, such as Wingspan Asia for Wingspan. */
+    function relatives(game) {
+      return games.filter((g) => g.id !== game.id && g.series.some((s) => game.series.includes(s)));
     }
 
     /* Games whose title contains the text: best matches first. */
@@ -192,7 +198,7 @@ const GameEngine = (() => {
       return found.sort((a, b) => a.rank - b.rank || a.order - b.order).slice(0, limit).map((f) => f.game);
     }
 
-    return { games, byId: new Map(games.map((g) => [g.id, g])), recommend, suggest, rankedTraits };
+    return { games, byId: new Map(games.map((g) => [g.id, g])), recommend, relatives, suggest, rankedTraits };
   }
 
   return { create, joinWords, simplify };

@@ -2,6 +2,7 @@
 (() => {
   const MOST_GAMES = 8;
   const TRAITS_SHOWN = 10;
+  const RELATIVES_SHOWN = 5;
   const COMPLEXITY = "How hard a game is to learn and play, from 1 (very simple) to 5 (very demanding).";
   const HINT = "Start typing and pick a game from the list.";
   const $ = (id) => document.getElementById(id);
@@ -208,6 +209,39 @@
     return make("article", { className: "card" }, ...parts);
   }
 
+  const bggLink = (id, name) => make("a", { href: `https://boardgamegeek.com/boardgame/${id}`, target: "_blank", rel: "noopener",
+    "aria-label": `${name} on BoardGameGeek (opens in a new tab)` }, name);
+
+  /* Expansions and other versions of the chosen games. */
+  function showMore() {
+    const listed = new Set(chosen.map((g) => g.id));
+    const links = (games) => games.map(({ id, name, year }) => {
+      listed.add(id);
+      return make("span", {}, bggLink(id, name), year ? ` (${year})` : "");
+    });
+    const blocks = [];
+    let anyExpansions = false;
+    for (const game of chosen) {
+      const expansions = (window.EXPANSIONS?.[game.id] || []).map(([id, name, year]) => ({ id, name, year }));
+      const relatives = engine.relatives(game).filter((g) => !listed.has(g.id)).slice(0, RELATIVES_SHOWN);
+      const parts = [];
+      anyExpansions ||= expansions.length > 0;
+      if (expansions.length) parts.push(make("h4", {}, "Expansions"), listOf("links", links(expansions)));
+      if (relatives.length) parts.push(make("h4", {}, "Other versions and relatives"), listOf("links", links(relatives)));
+      if (parts.length) blocks.push(make("article", { className: "add-on" }, make("h3", {}, game.name), ...parts));
+    }
+    $("moreGames").replaceChildren(...blocks);
+    $("more").hidden = !blocks.length;
+    $("moreNote").hidden = !anyExpansions;
+    $("moreText").textContent = anyExpansions
+      ? "You might not need a new game. An expansion adds more to one you already love."
+      : "If you want more of the same, try another version of a game you already love.";
+    if (blocks.length) {
+      $("common").append(make("p", { className: "jump" },
+        make("a", { href: "#more" }, anyExpansions ? "Or see expansions for what you already have ↓" : "Or see other versions of what you already have ↓")));
+    }
+  }
+
   function showResults() {
     const result = engine.recommend(chosen, readFilters());
     const names = GameEngine.joinWords(chosen.map((g) => g.name));
@@ -217,6 +251,7 @@
     $("status").textContent = total ? `${total} ${total === 1 ? "game" : "games"} like ${names}` : `No matches for ${names}`;
     $("results").replaceChildren(...(total ? result.picks.map(card)
       : [make("div", { className: "empty" }, "Nothing matches with those filters. Try loosening the players, time or complexity.")]));
+    showMore();
   }
 
   /* ---------- Wiring it up ---------- */

@@ -96,6 +96,18 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 .weight { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); }
 .weight i { flex: 1; height: 8px; border-radius: 9px; background: var(--line); overflow: hidden; max-width: 140px; }
 .weight b { display: block; height: 100%; background: linear-gradient(90deg, var(--mint), var(--yellow), var(--pink)); }
+.jump { margin: 12px 0 0 !important; }
+.jump a, .links a { color: light-dark(#0b5a60, #5fe3d6); font-weight: 500; }
+.more { margin-top: 36px; padding: 20px; border: 1px solid var(--line); border-top: 6px solid var(--pink); border-radius: 16px; background: var(--card); scroll-margin-top: 12px; }
+.more h2 { margin: 0 0 6px; font-size: 24px; line-height: 1.2; }
+.more p { margin: 0 0 16px; }
+#moreGames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px 28px; }
+.add-on h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+.add-on h4 { margin: 10px 0 2px; font-size: 14px; color: var(--soft); }
+.links { margin: 0; padding: 0; list-style: none; }
+.links li { padding: 3px 0; overflow-wrap: anywhere; }
+.links span { color: var(--soft); }
+.more .more-note { margin: 18px 0 0; font-size: 13px; color: var(--soft); }
 .empty { grid-column: 1 / -1; border: 2px dashed var(--line); border-radius: 16px; padding: 28px; text-align: center; color: var(--soft); }
 footer { font-size: 13px; color: var(--soft); padding-bottom: 40px !important; }
 footer p { margin: 0 0 6px; }

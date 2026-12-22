@@ -41,6 +41,9 @@ def game_xml(game_id):
       <link type="boardgamedesigner" id="3" value="A. Designer"/>
       <link type="boardgamefamily" id="4" value="Game: Example"/>
       <link type="boardgamefamily" id="5" value="Theme: Cats"/>
+      <link type="boardgameexpansion" id="900" value="Small"/>
+      <link type="boardgameexpansion" id="901" value="Big"/>
+      <link type="boardgameexpansion" id="999" value="Not in the rankings file"/>
       <statistics><ratings><averageweight value="2.5"/></ratings></statistics>
     </item>"""
 
@@ -105,7 +108,7 @@ class FetchTests(unittest.TestCase):
         self.assertEqual([g["rank"] for g in self.saved()["games"]], list(range(1, 46)))
 
     def test_record_contents(self):
-        self.write_ranks(1)
+        self.write_ranks(1, "900,Small,2021,0,0,8,100,1\n901,Big,0,0,0,8,500,1\n")
         self.run_script()
         self.assertEqual(self.saved()["games"][0], {
             "id": 1, "name": "Gäme & 1 遊", "year": 2020, "min_players": 2, "max_players": 4,
@@ -113,6 +116,8 @@ class FetchTests(unittest.TestCase):
             "rating": 8.1, "bayes_rating": 7.5, "mechanics": ["Push Your Luck"],
             "categories": ["Dice"], "designers": ["A. Designer"],
             "families": ["Game: Example"],
+            "expansions": [{"id": 901, "name": "Big", "year": None, "ratings": 500},
+                           {"id": 900, "name": "Small", "year": 2021, "ratings": 100}],
         })
         self.assertIn("playing_time: 1", self.report.getvalue())
 

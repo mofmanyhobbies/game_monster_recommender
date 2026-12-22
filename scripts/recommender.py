@@ -219,7 +219,7 @@ class Recommender:
             "common_ground": ground,
             "picks": [
                 {"game": game, "score": round(score, 3), **self.explain(game, chosen, tables)}
-                for score, game in limit_series(scored, count)
+                for score, game in limit_series(scored, count, chosen)
             ],
         }
 
@@ -258,9 +258,14 @@ class Recommender:
         return {"matched": mentioned, "reason": reason}
 
 
-def limit_series(scored, count):
-    """The best picks, without letting one series fill the list."""
-    picks, used = [], Counter()
+def limit_series(scored, count, chosen):
+    """The best picks, without letting one series fill the list.
+
+    Other versions of the chosen games are left out. The website lists them
+    separately, next to the expansions.
+    """
+    picks = []
+    used = Counter({name: SERIES_LIMIT for game in chosen for name in game["series"]})
     for score, game in scored:
         if len(picks) == count:
             break

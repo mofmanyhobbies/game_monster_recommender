@@ -12,13 +12,22 @@ that the website's engine gives exactly the same answers as the Python one.
 
 import argparse
 import json
+import re
 from datetime import date
 
 import recommender
 from recommender import BGG_FILE, ROOT, Recommender, load_bgg, load_own, read_phrase_book
 
 SITE_DATA = ROOT / "docs" / "data" / "games.js"
+SITE_EXPANSIONS = ROOT / "docs" / "data" / "expansions.js"
 EXPECTED = ROOT / "tests" / "engine_expected.js"
+
+# Which expansions to list for each game: the best known, without the extras.
+MOST_EXPANSIONS = 5
+FEWEST_RATINGS = 100
+JUST_EXTRAS = re.compile(
+    r"\b(promos?|promotional|fan|fan-designed|goodie|adventskalender|advent|bonus\w*|stickers?|"
+    r"sleeves?|playmat|inserts?|calendar|kickstarter|upgrade|brettspiel\w*|spielbox)\b", re.IGNORECASE)
 SETTINGS = ("KIND_STRENGTH", "MINOR_KINDS", "SERIES_LIMIT", "SHARED_BOOST", "WORST_MATCH_SHARE", "FOCUS_SHARE",
             "SHARED_ENOUGH", "WEIGHT_PENALTY", "HEAVIER_PENALTY", "TIME_PENALTY",
             "LIGHT_UP_TO", "HEAVY_FROM")
@@ -71,6 +80,17 @@ def pack(games, source):
     }
 
 
+def pick_expansions(records):
+    """{game id: [[id, name, year], ...]} for games that have any worth listing."""
+    chosen = {}
+    for record in records:
+        worthwhile = [[e["id"], e["name"], e["year"]] for e in record["expansions"]
+                      if e["ratings"] >= FEWEST_RATINGS and not JUST_EXTRAS.search(e["name"])]
+        if worthwhile:
+            chosen[record["id"]] = worthwhile[:MOST_EXPANSIONS]
+    return chosen
+
+
 def expected_results(games):
     """A spread of searches with the Python engine's answers."""
     engine = Recommender(games)
@@ -107,6 +127,8 @@ def main():
     source = parser.parse_args().data
     games = load_bgg() if source == "bgg" else load_own()
     write_script(SITE_DATA, "GAME_DATA", pack(games, source))
+    records = json.loads(BGG_FILE.read_text(encoding="utf-8"))["games"] if source == "bgg" else []
+    write_script(SITE_EXPANSIONS, "EXPANSIONS", pick_expansions(records))
     write_script(EXPECTED, "EXPECTED", expected_results(games))
     print(f"Packaged {len(games)} games from {'BGG' if source == 'bgg' else 'our own data'}: "
           f"{SITE_DATA.stat().st_size / 1024:.0f} KB")
