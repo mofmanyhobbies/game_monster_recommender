@@ -27,6 +27,7 @@ header { background: var(--hero); color: #fff; padding: 34px 0 40px; position: r
 header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: linear-gradient(90deg, var(--teal) 25%, var(--pink) 0 50%, var(--yellow) 0 75%, var(--mint) 0); }
 header .wrap { position: relative; }
 .deco { position: absolute; right: 0; top: -10px; width: 300px; pointer-events: none; }
+.logo { display: block; width: clamp(170px, 24vw, 230px); height: auto; margin: 0 0 20px; }
 h1 { font-size: clamp(32px, 6vw, 50px); line-height: 1.05; margin: 0 0 10px; font-weight: 800; max-width: 14ch; }
 header p { margin: 0 0 22px; color: #cdeee9; max-width: 44ch; }
 

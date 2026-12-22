@@ -13,7 +13,7 @@ The laptop needs two free programs, both already installed: Git (saves snapshots
 | Item | What it's for |
 | --- | --- |
 | `prototype.html` | The original one-page recommender, kept for reference |
-| `assets/` | Artwork in progress (private, not in git) |
+| `assets/` | Original artwork, including the brand guide `assets/brand/BRAND.md` (private, not in git) |
 | `scripts/` | Programs that run on the laptop to build the data |
 | `data/raw/` | BoardGameGeek downloads (private, not in git) |
 | `data/own/` | Our own game data, separate from BGG's |
@@ -71,6 +71,8 @@ After changing the game data or the matching settings, run `python scripts/build
 | `docs/style.css` | Colours and layout |
 | `docs/app.js` | Search box, filters and results |
 | `docs/engine.js` | The matching engine, running in the visitor's browser |
+| `docs/img/` | Logo and icons, copied unchanged from `assets/brand/` |
+| `docs/site.webmanifest` | Name and icons used when someone adds the site to their phone's home screen |
 | `docs/data/games.js` | The packaged game data. Made by the script, so don't edit it |
 
 The matching method exists twice: in `scripts/recommender.py` and `docs/engine.js`. To check they agree, run the build script and open `tests/engine_check.html`. It should say PASS.
