@@ -95,6 +95,16 @@ After changing the game data or the matching settings, run `python scripts/build
 
 The matching method exists twice: in `scripts/recommender.py` and `docs/engine.js`. To check they agree, run the build script and open `tests/engine_check.html`. It should say PASS.
 
+## Safety checks
+
+Run `python -m unittest discover tests` before each upload. As well as testing the scripts, it checks that:
+
+- the page only loads our own files, and never sends or stores what visitors type
+- game names are always shown as plain text, so they can't run as code
+- no private files or BGG token have been added to git
+
+A rule near the top of `docs/index.html` (the Content-Security-Policy line) tells browsers to block anything from other websites. If we ever add something from outside, such as visitor statistics, that line has to change too.
+
 ## Publishing the site
 
 The site is the `docs/` folder, published free by GitHub Pages at `recommender.gamemonster.co.uk`. To update it, change the files, commit and push to GitHub. The live site follows a few minutes later.
