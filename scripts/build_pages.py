@@ -1,15 +1,20 @@
 """Make the "Games like..." pages.
 
-    python scripts/build_pages.py              the five sample pages
-    python scripts/build_pages.py "Catan"      pages for the games you name
+    python scripts/build_pages.py              the full set, with its index page and sitemap
+    python scripts/build_pages.py "Catan"      only the games you name
+
+The full set takes about a minute and a half. It also deletes old pages for games that no longer qualify.
 
 Each page goes in docs/games-like/. It shows how the game plays, if we have an
 approved rulebook profile, then its ten closest matches. The pages are plain
 HTML with no scripts, so they work everywhere and are quick to load. The
 pop-out explanations use the browser's own pop-out feature.
 
-Search engines punish thin pages, so a page only asks to be listed if its
-matches are strong, or if they're reasonable and we've read the rulebook. The rest say "noindex".
+Search engines punish thin pages, so a game only gets a page if its matches are
+strong and share plenty with it, or if they're reasonable and we've read the
+rulebook. If two versions of a game would have nearly the same page, only the
+higher-ranked one gets it. A page you ask for by name is made anyway, but says
+"noindex" if it doesn't qualify.
 """
 
 import argparse
@@ -18,23 +23,42 @@ import re
 import unicodedata
 from collections import Counter
 from html import escape
+from itertools import groupby
+from multiprocessing import Pool
 
 from build_site import glossary
 from recommender import ROOT, Recommender, join_words, load_bgg, load_profiles
 
 PAGES = ROOT / "docs" / "games-like"
 ADDRESS = "https://recommender.gamemonster.co.uk"
-SAMPLES = ("Wingspan", "Flip 7", "Codenames", "Azul", "Catan")
+SITEMAP = ROOT / "docs" / "sitemap.xml"
+WORKERS = 4             # how many parts of the job to run at once
 PICKS = 10
 STRONG = 0.55           # average match score that earns a place in search engines
 REASONABLE = 0.35       # the same, if we've read the game's rulebook
+FEWEST_TRAITS = 5       # a game with fewer has too little to compare
+FEWEST_SHARED = 3       # every match has to share at least this many
+SAME_PAGE = 8           # two versions sharing this many of their ten matches only need one page
 TRAITS_SHOWN = 8
 LONGEST_IN_TITLE = 24   # a longer trait would be cut off in search results
 
 
+FOOTER = """<footer class="wrap">
+  <a class="bgg" href="https://boardgamegeek.com">
+    <picture>
+      <source srcset="../img/powered-by-bgg-reversed-rgb.svg" media="(prefers-color-scheme: dark)">
+      <img src="../img/powered-by-bgg-rgb.svg" alt="Powered by BGG" width="342" height="76">
+    </picture>
+  </a>
+</footer>
+</body>
+</html>
+"""
+
+
 def slugs(games):
     """{game id: file name}. If two games share a title, the lower-ranked one gets its number added."""
-    names, used = {}, set()
+    names, used = {}, {"index"}
     for game in games:
         plain = unicodedata.normalize("NFKD", game["name"].replace("&", " and ")).encode("ascii", "ignore").decode()
         slug = re.sub(r"[^a-z0-9]+", "-", re.sub(r"['’]", "", plain.lower())).strip("-") or str(game["id"])
@@ -129,6 +153,77 @@ def card(number, pick, game, profile, link, explained):
             + f'{bgg(other, "See it on BoardGameGeek ↗")}</article>')
 
 
+def strong_enough(game, picks, profile):
+    """Is there enough here for a page worth finding in a search engine?"""
+    if len(picks) < PICKS:
+        return False
+    average = sum(p["score"] for p in picks) / PICKS
+    if profile:
+        return average >= REASONABLE
+    about_play = sum(kind in ("mechanism", "rulebook") for kind in game["traits"].values())
+    return (average >= STRONG and len(game["traits"]) >= FEWEST_TRAITS and about_play >= 2
+            and all(len(game["traits"].keys() & p["game"]["traits"].keys()) >= FEWEST_SHARED for p in picks))
+
+
+def choose(games, answers, profiles):
+    """The games that get a page. games go from highest to lowest ranked."""
+    chosen, by_series = [], {}
+    for game in games:
+        picks = answers[game["id"]]["picks"]
+        if not strong_enough(game, picks, profiles.get(game["id"])):
+            continue
+        matches = {p["game"]["id"] for p in picks}
+        versions = [other for name in game["series"] for other in by_series.get(name, [])]
+        if game["id"] not in profiles and any(len(matches & other) >= SAME_PAGE for other in versions):
+            continue
+        chosen.append(game)
+        for name in game["series"]:
+            by_series.setdefault(name, []).append(matches)
+    return chosen
+
+
+def page_top(heading, about, address, crumbs, h1, lead, listed=True):
+    """Everything above the main part of a page. heading, about, h1 and lead must already be escaped."""
+    trail = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": name, "item": link} for i, (name, link) in enumerate(crumbs, 1)]}
+    trail = json.dumps(trail, ensure_ascii=False).replace("<", "\\u003c")
+    robots = "" if listed else '<meta name="robots" content="noindex">\n'
+    return f"""<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{heading}</title>
+<meta name="description" content="{about}">
+{robots}<meta name="theme-color" content="#0b3f45">
+<link rel="canonical" href="{address}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Game Monster">
+<meta property="og:url" content="{address}">
+<meta property="og:title" content="{heading}">
+<meta property="og:description" content="{about}">
+<meta property="og:image" content="{ADDRESS}/img/logo_social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon_32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../img/icon.svg" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/icon_180.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{trail}</script>
+</head>
+<body class="like">
+
+<header>
+  <div class="wrap">
+    <a class="home" href="../index.html"><img class="logo" src="../img/logo.svg" alt="Game Monster Recommender" width="216" height="112"></a>
+    <h1>{h1}</h1>
+    <p>{lead}</p>
+  </div>
+</header>
+
+"""
+
+
 def make_page(game, answer, profiles, names, linked, worth, explained):
     """Returns (the page's HTML, whether search engines may list it).
 
@@ -137,7 +232,7 @@ def make_page(game, answer, profiles, names, linked, worth, explained):
     """
     picks = answer["picks"]
     profile = profiles.get(game["id"])
-    listed = len(picks) == PICKS and sum(p["score"] for p in picks) / PICKS >= (REASONABLE if profile else STRONG)
+    listed = strong_enough(game, picks, profile)
     title = escape(game["name"])
     address = f"{ADDRESS}/games-like/{names[game['id']]}"
 
@@ -145,7 +240,9 @@ def make_page(game, answer, profiles, names, linked, worth, explained):
     shared = Counter(t for p in picks for t in game["traits"] if t in p["game"]["traits"])
     top = sorted(shared, key=lambda t: (-shared[t] * worth[t], t))
     top = [t for t in top if shared[t] >= 3 and len(t) <= LONGEST_IN_TITLE and game["traits"][t] not in ("detail", "style")] or top
-    heading = f"Games like {title}: {len(picks)} picks" + (f" with {escape(in_words(top[0]))}" if top else "")
+    # A second game with the same name needs its year in the title to tell them apart.
+    repeat = f" ({game['year']})" if names[game["id"]].endswith(f"-{game['id']}") else ""
+    heading = f"Games like {title}{repeat}: {len(picks)} picks" + (f" with {escape(in_words(top[0]))}" if top else "")
     first = [p["game"]["name"] for p in picks[:3]]
     about = f"If you love {game['name']}, try {join_words(first).replace(' and ', ' or ') if not any(' and ' in n for n in first) else ', '.join(first)}."
     about += f" {len(picks)} board games that play in a similar way, with what each one shares and how it compares."
@@ -153,11 +250,6 @@ def make_page(game, answer, profiles, names, linked, worth, explained):
     if top and shared[top[0]] >= 3:
         both = [f"{t} ({'all' if shared[t] == len(picks) else shared[t]} of them)" for t in top[:2]]
         lead += f" The biggest {'things' if len(both) > 1 else 'thing'} they share {'are' if len(both) > 1 else 'is'} {join_words(both)}."
-
-    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Game Monster Recommender", "item": f"{ADDRESS}/"},
-        {"@type": "ListItem", "position": 2, "name": f"Games like {game['name']}", "item": address}]}
-    crumbs = json.dumps(crumbs, ensure_ascii=False).replace("<", "\\u003c")
 
     plays = [f"<h2>How {title} plays</h2>", facts(game)]
     if profile:
@@ -173,41 +265,12 @@ def make_page(game, answer, profiles, names, linked, worth, explained):
     if any(t in explained for t in on_page):
         plays.insert(-1, '<p class="tip-hint">New to board games? Press any underlined phrase to see what it means.</p>')
 
+    page = page_top(heading, escape(about), address,
+                    [("Game Monster Recommender", f"{ADDRESS}/"), ("Games like...", f"{ADDRESS}/games-like/"),
+                     (f"Games like {game['name']}", address)],
+                    f"Games like {title}", escape(lead), listed)
     newline = "\n"
-    return f"""<!DOCTYPE html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{heading}</title>
-<meta name="description" content="{escape(about)}">
-{'' if listed else '<meta name="robots" content="noindex">' + newline}<meta name="theme-color" content="#0b3f45">
-<link rel="canonical" href="{address}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Game Monster">
-<meta property="og:url" content="{address}">
-<meta property="og:title" content="{heading}">
-<meta property="og:description" content="{escape(about)}">
-<meta property="og:image" content="{ADDRESS}/img/logo_social.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../img/icon_32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="../img/icon.svg" sizes="any" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../img/icon_180.png">
-<link rel="stylesheet" href="../style.css">
-<script type="application/ld+json">{crumbs}</script>
-</head>
-<body class="like">
-
-<header>
-  <div class="wrap">
-    <a class="home" href="../index.html"><img class="logo" src="../img/logo.svg" alt="Game Monster Recommender" width="216" height="112"></a>
-    <h1>Games like {title}</h1>
-    <p>{escape(lead)}</p>
-  </div>
-</header>
-
-<main class="wrap">
+    return f"""{page}<main class="wrap">
 <section id="common">
 {newline.join(plays)}
 </section>
@@ -219,48 +282,129 @@ def make_page(game, answer, profiles, names, linked, worth, explained):
   <h2>Love more than one game?</h2>
   <p>Add another favourite and we'll look for games that blend it with {title}. It's free, with no account needed.</p>
   <p class="jump"><a href="../index.html#game={int(game['id'])}">Mix {title} with another game</a></p>
+  <p class="all"><a href="index.html">See all our "Games like" pages</a></p>
 </section>
 </main>
 
 {tips(on_page, explained)}
 
-<footer class="wrap">
-  <a class="bgg" href="https://boardgamegeek.com">
-    <picture>
-      <source srcset="../img/powered-by-bgg-reversed-rgb.svg" media="(prefers-color-scheme: dark)">
-      <img src="../img/powered-by-bgg-rgb.svg" alt="Powered by BGG" width="342" height="76">
-    </picture>
-  </a>
-</footer>
-</body>
-</html>
-""", listed
+{FOOTER}""", listed
+
+
+def sort_name(game):
+    """For A to Z order: "The Crew" goes under C, and accents are ignored."""
+    plain = unicodedata.normalize("NFKD", game["name"]).encode("ascii", "ignore").decode().lower()
+    plain = re.sub(r"[^a-z0-9 ]+", "", plain).strip()
+    return re.sub(r"^(the|an|a) (?=.)", "", plain) or game["name"]
+
+
+def letter(game):
+    first = sort_name(game)[0].upper()
+    return first if "A" <= first <= "Z" else "0–9"
+
+
+def make_index(games, names):
+    """The page that lists every "Games like..." page, from A to Z."""
+    sections = []
+    for name, group in groupby(sorted(games, key=lambda g: (letter(g) != "0–9", sort_name(g), g["id"])), key=letter):
+        group = list(group)
+        links = "\n".join(f'<li><a href="{names[g["id"]]}.html">{escape(g["name"])}</a>{year(g)}</li>' for g in group)
+        count = f"{len(group)} game{'' if len(group) == 1 else 's'}"
+        sections.append(f'<details><summary>{name} <span>({count})</span></summary>\n<ul class="links">\n{links}\n</ul></details>')
+    about = f"Pick a board game you love and see ten more that play in a similar way. {len(games):,} games, from A to Z."
+    top = page_top("Games like...: board games that play like your favourites", about, f"{ADDRESS}/games-like/",
+                   [("Game Monster Recommender", f"{ADDRESS}/"), ("Games like...", f"{ADDRESS}/games-like/")],
+                   "Games like...", "Pick a game you love and see ten more that play in a similar way.")
+    newline = "\n"
+    return f"""{top}<main class="wrap">
+<h2 class="picks">Choose a letter</h2>
+<div class="letters">
+{newline.join(sections)}
+</div>
+<section class="more">
+  <h2>Can't find your game?</h2>
+  <p>These pages only cover games with plenty of close matches. The recommender covers thousands more.</p>
+  <p class="jump"><a href="../index.html">Search all our games</a></p>
+</section>
+</main>
+
+{FOOTER}"""
+
+
+def make_sitemap(addresses):
+    """The list of pages we'd like search engines to read."""
+    links = "\n".join(f"<url><loc>{escape(a)}</loc></url>" for a in addresses)
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{links}\n</urlset>\n'
+
+
+def find_matches(part):
+    """One worker's share of the games. Sends back ids, not whole games, to save memory."""
+    games = load_bgg()
+    engine = Recommender(games)
+    found = {}
+    for game in games[part::WORKERS]:
+        answer = engine.recommend([game], count=PICKS)
+        answer["picks"] = [{**p, "game": p["game"]["id"]} for p in answer["picks"]]
+        found[game["id"]] = answer
+    return found
+
+
+def all_matches(games):
+    by_id = {g["id"]: g for g in games}
+    with Pool(WORKERS) as pool:
+        found = {k: v for part in pool.map(find_matches, range(WORKERS)) for k, v in part.items()}
+    for answer in found.values():
+        for pick in answer["picks"]:
+            pick["game"] = by_id[pick["game"]]
+    return found
+
+
+def write(path, text):
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def main():
     parser = argparse.ArgumentParser(description='Make the "Games like..." pages.')
-    parser.add_argument("games", nargs="*", default=SAMPLES)
+    parser.add_argument("games", nargs="*", help="only make pages for these games")
+    titles = parser.parse_args().games
     games = load_bgg()
     engine = Recommender(games)
     names = slugs(games)
     profiles = {p["id"]: p for p in load_profiles() if p["approved"]}
-    wanted = []
-    for title in parser.parse_args().games:
-        game = engine.find(title)
-        if game:
-            wanted.append(game)
-        else:
-            print(f"We don't have {title}.")
-    linked = {g["id"] for g in wanted}
+    PAGES.mkdir(parents=True, exist_ok=True)
+    if titles:
+        found = [(title, engine.find(title)) for title in titles]
+        for title, game in found:
+            if not game:
+                print(f"We don't have {title}.")
+        wanted = [game for _, game in found if game]
+        answers = {g["id"]: engine.recommend([g], count=PICKS) for g in wanted}
+        linked = {g["id"] for g in games if (PAGES / f"{names[g['id']]}.html").exists()} | set(answers)
+    else:
+        print("Finding the matches for every game...")
+        answers = all_matches(games)
+        wanted = choose(games, answers, profiles)
+        linked = {g["id"] for g in wanted}
+
     every_trait = {trait for game in games for trait in game["traits"]}
     explained = {trait: entry[0] for trait, entry in glossary(every_trait, "bgg").items() if entry[0]}
-    PAGES.mkdir(parents=True, exist_ok=True)
     for game in wanted:
         worth = {trait: engine.value(game, trait) for trait in game["traits"]}
-        page, listed = make_page(game, engine.recommend([game], count=PICKS), profiles, names, linked, worth, explained)
-        path = PAGES / f"{names[game['id']]}.html"
-        path.write_text(page, encoding="utf-8", newline="\n")
-        print(f"{path.relative_to(ROOT)}: {'can be listed in' if listed else 'hidden from'} search engines")
+        page, listed = make_page(game, answers[game["id"]], profiles, names, linked, worth, explained)
+        write(PAGES / f"{names[game['id']]}.html", page)
+        if titles:
+            print(f"{names[game['id']]}.html: {'can be listed in' if listed else 'hidden from'} search engines")
+    if titles:
+        return
+
+    write(PAGES / "index.html", make_index(wanted, names))
+    write(SITEMAP, make_sitemap([f"{ADDRESS}/", f"{ADDRESS}/games-like/"]
+                                + [f"{ADDRESS}/games-like/{names[g['id']]}" for g in wanted]))
+    current = {f"{names[g['id']]}.html" for g in wanted} | {"index.html"}
+    old = [path for path in PAGES.glob("*.html") if path.name not in current]
+    for path in old:
+        path.unlink()
+    print(f"Made {len(wanted):,} pages, plus the index page and sitemap. Removed {len(old)} old pages.")
 
 
 if __name__ == "__main__":

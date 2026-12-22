@@ -122,7 +122,11 @@ After changing `docs/collection.js`, open `tests/collection_check.html`. It shou
 
 ## "Games like..." pages
 
-These are sample pages for now. `python scripts/build_pages.py` makes five of them in `docs/games-like/`, or add game titles in quotes to make others. Double-click a page to open it. Each one asks search engines to list it only if its matches are strong, or if they're reasonable and we've read the game's rulebook.
+`python scripts/build_pages.py` makes the full set in `docs/games-like/`, with an A to Z index page, and lists them in `docs/sitemap.xml` for search engines. It takes about a minute. Run it after `build_site.py` whenever the game data changes. Double-click `docs/games-like/index.html` to browse them.
+
+A game only gets a page if its matches are strong and share plenty with it, or if they're reasonable and we've read its rulebook. If two versions of a game would have nearly the same page, only the higher-ranked one gets it. To see a page for any other game, add its title in quotes: `python scripts/build_pages.py "Catan"`. The next full run removes it again if it doesn't qualify.
+
+The pages aren't published yet, so `docs/games-like/` and `docs/sitemap.xml` are deliberately not in git.
 
 ## Safety checks
 

@@ -150,6 +150,13 @@ footer p { margin: 0 0 6px; }
   .like .tip { position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; inset: auto; margin: 8px 12px 8px 0; }
 }
 .like .more .jump { margin: 0 !important; }
+.like .more .all { margin: 14px 0 0; font-size: 14px; }
+.like .more .all a { color: light-dark(#0b5a60, #5fe3d6); }
+.letters details { border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 8px; }
+.letters summary { padding: 12px 16px; font-size: 19px; font-weight: 700; cursor: pointer; }
+.letters summary span { font-size: 14px; font-weight: 400; color: var(--soft); }
+.letters .links { padding: 0 16px 14px; columns: 260px; }
+.letters .links li { break-inside: avoid; padding: 5px 0; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 720px) { .logo { position: static; width: 200px; margin: 0 0 20px; } .like header .wrap { min-height: 0; } }
