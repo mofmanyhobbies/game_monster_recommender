@@ -1,0 +1,23 @@
+{
+  "id": 54043,
+  "name": "Jaipur",
+  "turn": "You either take cards or sell them, never both. Taking means one card from the market, a swap for several, or all the camels. Selling means handing in cards of one type for tokens, and early sales of each type are worth more.",
+  "traits": [
+    "hand management",
+    "set collection",
+    "drafting from a shared display",
+    "buying and selling at a market",
+    "scoring rounds that start afresh"
+  ],
+  "key_decision": "Sell now while the price is high, or wait to build a bigger sale with a bonus?",
+  "tension": "You can only keep seven cards, and anything you leave in the market is there for your rival.",
+  "interaction": 4,
+  "luck_vs_skill": 3,
+  "downtime": 1,
+  "ending": "A round ends when three types of goods have run out of tokens, or the deck runs out. The first to win two rounds wins the game.",
+  "scoring": "Add up your goods and bonus tokens, plus a small bonus for the most camels. The richest player wins the round.",
+  "confidence": "high",
+  "notes": "For two players only. BGG lists push-your-luck, but waiting for a better price is as close as it gets: there's no moment where you stop or risk losing what you have. None of the new traits fit.",
+  "rulebook": "Space Cowboys, English rules (2019 edition)",
+  "approved": true
+}

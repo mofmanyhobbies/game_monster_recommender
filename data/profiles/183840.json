@@ -1,0 +1,25 @@
+{
+  "id": 183840,
+  "name": "Oh My Goods!",
+  "turn": "Half of the day's resources are turned over. You choose which building to work in and what to build, then the rest are revealed. If the resources you need turn up, or you can fill the gaps from your hand, you make goods to pay for new buildings.",
+  "traits": [
+    "push-your-luck",
+    "engine building",
+    "setting off chain reactions",
+    "cards with several uses",
+    "hand management",
+    "building up your own display",
+    "contracts to fulfil"
+  ],
+  "key_decision": "Play it safe for one item, or go for two and hope the missing resources turn up?",
+  "tension": "You have to commit before seeing the second half of the resources, and if you fall short you make nothing.",
+  "interaction": 1,
+  "luck_vs_skill": 3,
+  "downtime": 2,
+  "ending": "When someone has eight buildings, you finish that round and play one more.",
+  "scoring": "Points for your buildings and assistants, plus one for every five coins' worth of leftover goods. The highest total wins.",
+  "confidence": "high",
+  "notes": "It's a gamble, but you commit once instead of choosing when to stop, so “stop or risk it all” doesn't fit. The chain reactions are production chains: once a building makes something, you can keep turning other goods or cards into more of it. One building doesn't set off another, so it's a looser fit than in Potion Explosion.",
+  "rulebook": "Lookout Games, English rules version 1.5 (2018)",
+  "approved": true
+}

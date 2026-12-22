@@ -1,0 +1,24 @@
+{
+  "id": 271529,
+  "name": "Botanik",
+  "turn": "You take one of the tiles on show and place it on your side of a shared board, or in the middle. A tile only joins your machine once a new middle tile no longer matches it. You then have to connect it to your pipes.",
+  "traits": [
+    "tile laying",
+    "drafting from a shared display",
+    "strict rules on where pieces go",
+    "route building",
+    "building patterns",
+    "puzzly choices"
+  ],
+  "key_decision": "Line up a tile for yourself, or play to the middle to release one?",
+  "tension": "Your rival can release your tiles before you're ready, and you have to use whatever you're given.",
+  "interaction": 4,
+  "luck_vs_skill": 4,
+  "downtime": 1,
+  "ending": "When the last tile has been taken and played.",
+  "scoring": "Points for groups of three or more tiles of the same colour, plus flowers. Tiles not connected to your starting piece don't count. The highest total wins.",
+  "confidence": "high",
+  "notes": "For two players only. Each player's machine grows freely, with no board to fill. Some tiles can set off a second release, but that's too limited to count as chain reactions.",
+  "rulebook": "Space Cowboys, English rules (2020)",
+  "approved": true
+}

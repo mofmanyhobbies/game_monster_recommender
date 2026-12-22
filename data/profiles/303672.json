@@ -1,0 +1,29 @@
+{
+  "id": 303672,
+  "name": "Trek 12: Himalaya",
+  "turn": "Two dice are rolled and everyone uses the same result. You pick the lower, the higher, or add, subtract or multiply them, then write the answer on your own mountain, next to a number you've already written.",
+  "traits": [
+    "dice",
+    "roll-and-write",
+    "writing on your own sheet",
+    "everyone using the same draw or roll",
+    "choosing actions at the same time",
+    "filling your own board",
+    "strict rules on where pieces go",
+    "maths",
+    "number play",
+    "building patterns",
+    "solo play"
+  ],
+  "key_decision": "Which sum gives you the most useful number, and where should it go?",
+  "tension": "You can only use each sum four times, and numbers that don't join a group or a run cost you points.",
+  "interaction": 1,
+  "luck_vs_skill": 3,
+  "downtime": 1,
+  "ending": "When everyone has filled all 19 spaces on their sheet.",
+  "scoring": "Points for runs of numbers and groups of the same number, with bonuses for your biggest of each. Lose three points for each number left on its own or too high for its space.",
+  "confidence": "high",
+  "notes": "The penalty is for stranded numbers, not empty spaces, so I left out “losing points for gaps”. This covers the main mode. The longer expedition and solo modes have their own booklets, which I haven't read.",
+  "rulebook": "Lumberjacks Studio and Pandasaurus Games, English rules",
+  "approved": true
+}

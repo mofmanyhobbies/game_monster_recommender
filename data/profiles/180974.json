@@ -1,0 +1,25 @@
+{
+  "id": 180974,
+  "name": "Potion Explosion",
+  "turn": "You take one marble from a sloping rack. If the marbles that roll together are the same colour, you take those too, and that can keep going. Marbles fill the holes in your potions, and finished potions give you a one-off power.",
+  "traits": [
+    "setting off chain reactions",
+    "drafting from a shared display",
+    "contracts to fulfil",
+    "set collection",
+    "one-time powers",
+    "spotting patterns",
+    "puzzly choices"
+  ],
+  "key_decision": "Which marble sets off the biggest run in the colours you need?",
+  "tension": "You can only store three spare marbles, so a huge haul can go to waste.",
+  "interaction": 2,
+  "luck_vs_skill": 3,
+  "downtime": 3,
+  "ending": "When a set number of skill tokens has been earned, or the potions run out, everyone finishes the same number of turns.",
+  "scoring": "Points for finished potions and skill tokens, minus two for each time you asked for help. The highest total wins.",
+  "confidence": "high",
+  "notes": "One potion steals marbles from another player, but that's the only direct attack. I read the publisher's newer English rules, while BGG's details are for the 2015 original.",
+  "rulebook": "Horrible Guild, English rules version 32",
+  "approved": true
+}

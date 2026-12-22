@@ -1,0 +1,25 @@
+{
+  "id": 367220,
+  "name": "Sea Salt & Paper",
+  "turn": "You take a card, either from one of two discard piles or by drawing two and keeping one. Pairs can be played for a special effect. Once your cards are worth seven points or more, you can end the round.",
+  "traits": [
+    "set collection",
+    "hand management",
+    "drafting from a shared display",
+    "push-your-luck",
+    "stop or risk it all",
+    "direct attacks on other players",
+    "scoring rounds that start afresh"
+  ],
+  "key_decision": "End the round safely, give everyone one last turn and bet you're still ahead, or keep collecting?",
+  "tension": "If your bet pays off, you score more and the others score little. If it fails, it's the other way round.",
+  "interaction": 3,
+  "luck_vs_skill": 3,
+  "downtime": 1,
+  "ending": "When someone reaches the target score, which depends on the number of players. Collecting and playing all four mermaids wins at once.",
+  "scoring": "Points for pairs, sets and matching colours, added up over several rounds. The highest total wins.",
+  "confidence": "high",
+  "notes": "A pair of a shark and a swimmer steals a card from someone. If the deck runs out before anyone ends the round, nobody scores.",
+  "rulebook": "Bombyx, English rules",
+  "approved": true
+}

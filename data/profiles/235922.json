@@ -1,0 +1,25 @@
+{
+  "id": 235922,
+  "name": "King of the Dice",
+  "turn": "You roll six dice up to three times, keeping the ones you like, to match one of five cards on show. If you manage it, you take the card, and sometimes a bonus village too. If you can't match any, you take a penalty card.",
+  "traits": [
+    "dice",
+    "re-rolling and keeping dice",
+    "push-your-luck",
+    "stop or risk it all",
+    "contracts to fulfil",
+    "drafting from a shared display",
+    "set collection"
+  ],
+  "key_decision": "Take the card you can already match, or roll again for a better one?",
+  "tension": "Rolling again can spoil what you had, and matching nothing costs you points.",
+  "interaction": 2,
+  "luck_vs_skill": 2,
+  "downtime": 2,
+  "ending": "When the citizen cards, the penalty cards or one of the village piles runs out.",
+  "scoring": "Add up the points on your cards and take off any penalties. The highest total wins.",
+  "confidence": "high",
+  "notes": "I read the newer edition, which has a few more cards and an optional advanced set, while BGG's details are for the 2017 original. Dragons let you hand minus points to someone else.",
+  "rulebook": "HABA, newer edition with 77 cards",
+  "approved": true
+}

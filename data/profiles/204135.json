@@ -1,0 +1,22 @@
+{
+  "id": 204135,
+  "name": "Skyjo",
+  "turn": "You have 12 cards in front of you, mostly face down. Each turn you take a card from the draw or discard pile and swap it for one of yours, hoping to get rid of high numbers. You can also reject a drawn card and turn one of yours over instead.",
+  "traits": [
+    "drawing and discarding",
+    "number play",
+    "set collection",
+    "scoring rounds that start afresh"
+  ],
+  "key_decision": "Swap out a high card you can see, or gamble on one you can't?",
+  "tension": "If you end the round without the lowest score, your points are doubled.",
+  "interaction": 2,
+  "luck_vs_skill": 2,
+  "downtime": 2,
+  "ending": "A round ends one turn after someone has turned over all their cards. The game ends when someone reaches 100 points.",
+  "scoring": "Add up the cards left in front of you each round. Three of the same in a column are removed. The lowest total wins.",
+  "confidence": "high",
+  "notes": "“Leftover cards cost you points” nearly fits, but our wording says cards in your hand, and these are on the table. I left it off.",
+  "rulebook": "Magilano, multilingual rules, English section",
+  "approved": true
+}

@@ -1,0 +1,26 @@
+{
+  "id": 352454,
+  "name": "Trailblazers",
+  "turn": "Everyone picks two trail cards from their hand at the same time, adds them to their own map, then passes the rest on. You're trying to make walking, cycling and kayaking trails that loop back to the matching camp.",
+  "traits": [
+    "pick-and-pass drafting",
+    "choosing actions at the same time",
+    "tile laying",
+    "placing pieces on top of others",
+    "route building",
+    "puzzly choices",
+    "a map that grows",
+    "solo play"
+  ],
+  "key_decision": "Stretch a loop to make it longer, or close it while you still can?",
+  "tension": "Only finished loops score, so a long trail that never gets home is worth nothing.",
+  "interaction": 2,
+  "luck_vs_skill": 4,
+  "downtime": 1,
+  "ending": "After four rounds, when everyone has placed 24 trail cards.",
+  "scoring": "Points for the length of each finished loop, plus shared goals. The highest total wins.",
+  "confidence": "high",
+  "notes": "Your map can grow in any direction and cards can overlap, so “filling your own board” and “strict rules on where pieces go” don't fit. Animals and travellers are optional extras.",
+  "rulebook": "Bitewing Games, standard and deluxe edition (2022)",
+  "approved": true
+}

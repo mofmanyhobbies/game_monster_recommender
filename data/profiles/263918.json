@@ -1,0 +1,29 @@
+{
+  "id": 263918,
+  "name": "Cartographers",
+  "turn": "A card shows a choice of shapes and types of land. Everyone picks one and draws it on their own map at the same time. Now and then monsters appear, and you draw them on a neighbour's map to cause trouble.",
+  "traits": [
+    "flip-and-write",
+    "writing on your own sheet",
+    "everyone using the same draw or roll",
+    "choosing actions at the same time",
+    "fitting pieces onto a grid",
+    "filling your own board",
+    "losing points for gaps",
+    "building patterns",
+    "direct attacks on other players",
+    "fantasy",
+    "solo play"
+  ],
+  "key_decision": "Which shape and land type helps most with the goals coming up?",
+  "tension": "Each season scores a different pair of goals, so what helps now can get in the way later.",
+  "interaction": 2,
+  "luck_vs_skill": 4,
+  "downtime": 1,
+  "ending": "After four seasons.",
+  "scoring": "Points each season for two of the four shared goals, plus coins, minus gaps around monsters. The highest total wins.",
+  "confidence": "high",
+  "notes": "Only empty spaces next to monsters lose points, and that happens every season. Shapes can go almost anywhere, so I left out “strict rules on where pieces go”.",
+  "rulebook": "Thunderworks Games (2019)",
+  "approved": true
+}
