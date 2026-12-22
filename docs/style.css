@@ -134,6 +134,18 @@ footer p { margin: 0 0 6px; }
 .bgg { display: inline-block; margin: 0 0 12px; }
 .bgg img { display: block; width: 216px; height: auto; }
 
+/* ---------- "Games like..." pages ---------- */
+.like h1 { max-width: 16ch; overflow-wrap: break-word; }
+.like header p { margin-bottom: 0; }
+.like header .wrap { min-height: clamp(135px, 19vw, 202px); }
+.like #common .meta { margin-bottom: 12px; }
+.like #common .meta li { background: var(--card-top); }
+.like #common > p:last-child { margin: 12px 0 0; }
+.like #common a, .card h3 a { color: light-dark(#0b5a60, #5fe3d6); }
+.like .card h3 a { font-size: inherit; font-weight: inherit; }
+.like .picks { margin: 0 0 24px; font-size: 26px; }
+.like .more .jump { margin: 0 !important; }
+
 /* ---------- Small screens ---------- */
-@media (max-width: 720px) { .logo { position: static; width: 200px; margin: 0 0 20px; } }
+@media (max-width: 720px) { .logo { position: static; width: 200px; margin: 0 0 20px; } .like header .wrap { min-height: 0; } }
 @media (max-width: 480px) { .go, .mine .btn { width: 100%; } .jump a { display: block; text-align: center; } }

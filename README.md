@@ -112,6 +112,10 @@ Visitors can import the collection file they download from BGG. Their browser re
 
 After changing `docs/collection.js`, open `tests/collection_check.html`. It should say PASS. Keep your own collection file in `data/raw/`, which never goes into git.
 
+## "Games like..." pages
+
+These are sample pages for now. `python scripts/build_pages.py` makes five of them in `docs/games-like/`, or add game titles in quotes to make others. Double-click a page to open it. Each one asks search engines to list it only if we've read the game's rulebook or its matches are strong.
+
 ## Safety checks
 
 Run `python -m unittest discover tests` before each upload. As well as testing the scripts, it checks that:

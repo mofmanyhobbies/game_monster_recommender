@@ -459,4 +459,14 @@
     $("remember").checked = true;
     useCollection(remembered);
   }
+
+  /* "Games like..." pages link here with a game's number, such as #game=266192. */
+  function addFromLink() {
+    const game = engine.byId.get(Number(/^#game=(\d+)$/.exec(location.hash)?.[1]));
+    if (!game || !addGame(game)) return;
+    hint(`We've added ${game.name}. Add another game you love, then press Recommend games.`);
+    box.focus();
+  }
+  addEventListener("hashchange", addFromLink);
+  addFromLink();
 })();
