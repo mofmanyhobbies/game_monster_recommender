@@ -12,7 +12,8 @@ pop-out explanations use the browser's own pop-out feature.
 
 Search engines punish thin pages, so a game only gets a page if its matches are
 strong and share plenty with it, or if they're reasonable and we've read the
-rulebook. If two versions of a game would have nearly the same page, only the
+rulebook. Games with a long list of traits rarely score highly, because no other
+game covers all of them, so sharing plenty of ways of playing counts too. If two versions of a game would have nearly the same page, only the
 higher-ranked one gets it. A page you ask for by name is made anyway, but says
 "noindex" if it doesn't qualify.
 """
@@ -27,7 +28,7 @@ from itertools import groupby
 from multiprocessing import Pool
 
 from build_site import glossary
-from recommender import ROOT, Recommender, join_words, load_bgg, load_profiles
+from recommender import ROOT, Recommender, best_worded, join_words, load_bgg, load_profiles
 
 PAGES = ROOT / "docs" / "games-like"
 ADDRESS = "https://recommender.gamemonster.co.uk"
@@ -38,10 +39,13 @@ STRONG = 0.55           # average match score that earns a place in search engin
 REASONABLE = 0.35       # the same, if we've read the game's rulebook
 FEWEST_TRAITS = 5       # a game with fewer has too little to compare
 FEWEST_SHARED = 3       # every match has to share at least this many
+FAIR = 0.30             # a lower score will do if every match shares this many ways of playing:
+PLENTY_SHARED = 4
 SAME_PAGE = 8           # two versions sharing this many of their ten matches only need one page
 TRAITS_SHOWN = 8
 LONGEST_IN_TITLE = 24   # a longer trait would be cut off in search results
 
+ABOUT_PLAY = ("mechanism", "rulebook")
 
 FOOTER = """<footer class="wrap">
   <a class="bgg" href="https://boardgamegeek.com">
@@ -102,6 +106,16 @@ def compare(pick, game):
     return f"Compared with {game['name']}, it {join_words(parts)}."
 
 
+def also_has(engine, pick, game):
+    """The two things that say most about a pick that the chosen game doesn't have. How it plays comes before themes."""
+    extra = [t for t in pick["traits"] if t not in game["traits"]]
+    found = []
+    for kinds in (ABOUT_PLAY, ("theme",)):
+        ranked = engine.ranked_traits(pick, [t for t in extra if pick["traits"][t] in kinds])
+        found += best_worded(ranked, [pick])
+    return found[:2]
+
+
 def bgg(game, text):
     return (f'<a href="https://boardgamegeek.com/boardgame/{int(game["id"])}" target="_blank" rel="noopener" '
             f'aria-label="{escape(game["name"])} on BoardGameGeek (opens in a new tab)">{text}</a>')
@@ -144,6 +158,10 @@ def card(number, pick, game, profile, link, explained):
     other = pick["game"]
     name = f'<a href="{link}">{escape(other["name"])}</a>' if link else escape(other["name"])
     lines = [compare(other, game)]
+    if pick.get("also"):
+        also = [in_words(t) for t in pick["also"]]
+        joined = ", plus ".join(also) if any(" and " in t for t in also) else join_words(also)
+        lines[0] += f" It also has {joined}."
     if profile:
         lines.append(f"The big choice: {profile['key_decision']}")
     return (f'<article class="card"><span class="rank">#{number}</span>\n'
@@ -158,11 +176,14 @@ def strong_enough(game, picks, profile):
     if len(picks) < PICKS:
         return False
     average = sum(p["score"] for p in picks) / PICKS
-    if profile:
-        return average >= REASONABLE
-    about_play = sum(kind in ("mechanism", "rulebook") for kind in game["traits"].values())
-    return (average >= STRONG and len(game["traits"]) >= FEWEST_TRAITS and about_play >= 2
+    if profile and average >= REASONABLE:
+        return True
+    about_play = {t for t, kind in game["traits"].items() if kind in ABOUT_PLAY}
+    if average >= FAIR and all(len(about_play & p["game"]["traits"].keys()) >= PLENTY_SHARED for p in picks):
+        return True
+    return (average >= STRONG and len(game["traits"]) >= FEWEST_TRAITS and len(about_play) >= 2
             and all(len(game["traits"].keys() & p["game"]["traits"].keys()) >= FEWEST_SHARED for p in picks))
+
 
 
 def choose(games, answers, profiles):
@@ -390,6 +411,8 @@ def main():
     explained = {trait: entry[0] for trait, entry in glossary(every_trait, "bgg").items() if entry[0]}
     for game in wanted:
         worth = {trait: engine.value(game, trait) for trait in game["traits"]}
+        for pick in answers[game["id"]]["picks"]:
+            pick["also"] = also_has(engine, pick["game"], game)
         page, listed = make_page(game, answers[game["id"]], profiles, names, linked, worth, explained)
         write(PAGES / f"{names[game['id']]}.html", page)
         if titles:

@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_pages import ADDRESS, PAGES, PICKS, SITEMAP, choose, compare, make_index, make_page, slugs  # noqa: E402
+from recommender import Recommender  # noqa: E402
+from build_pages import ADDRESS, PAGES, PICKS, SITEMAP, also_has, choose, compare, make_index, make_page, slugs  # noqa: E402
 
 BAD = '<script>alert("x")</script> & Co'
 
@@ -49,6 +50,18 @@ class PageTests(unittest.TestCase):
         games = [game(1, series=["A"]), game(2, series=["A"]), game(3, series=["A"]), game(4, traits=few), game(5)]
         answers = {1: answer(10), 2: answer(11), 3: answer(30), 4: answer(10), 5: answer(10, game(9, traits=few))}
         self.assertEqual([g["id"] for g in choose(games, answers, {})], [1, 3])
+
+    def test_sharing_plenty_of_ways_of_playing_earns_a_page(self):
+        ways = {name: "mechanism" for name in ("a", "b", "c", "d")}
+        for traits, score, count in ((ways, 0.3, 1), (ways, 0.2, 0), ({**ways, "d": "style"}, 0.3, 0)):
+            picks = [{"game": game(n, traits=traits), "score": score} for n in range(2, 2 + PICKS)]
+            self.assertEqual(len(choose([game(1, traits=traits)], {1: {"picks": picks}}, {})), count)
+
+    def test_what_a_match_also_has(self):
+        main = game(1)
+        pick = game(2, traits={**main["traits"], "auctions": "mechanism", "space theme": "theme", "light": "detail"})
+        self.assertEqual(also_has(Recommender([main, pick]), pick, main), ["auctions", "space theme"])
+        self.assertEqual(also_has(Recommender([main, pick]), main, pick), [])
 
     def test_index_page(self):
         games = [game(1, "The Crew"), game(2, "Azul"), game(3, "7 Wonders"), game(4, BAD), game(5, "Éclair")]
