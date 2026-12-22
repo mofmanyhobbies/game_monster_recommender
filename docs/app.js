@@ -235,7 +235,7 @@
     $("common").hidden = !traits.length && !standout.length;
   }
 
-  /* Title, players, time and complexity, used on every tile. */
+  /* The top of every tile: title, players, time and complexity. */
   function basics(game) {
     const heading = make("h3", {}, game.name);
     if (game.year) heading.append(" ", make("span", {}, `(${game.year})`));
@@ -246,7 +246,7 @@
       bar.style.width = `${Math.min(100, (game.weight / 5) * 100)}%`;
       parts.push(make("div", { className: "weight" }, term("Complexity", COMPLEXITY), make("i", {}, bar), `${game.weight.toFixed(1)}/5`));
     }
-    return parts;
+    return make("div", { className: "card-top" }, ...parts);
   }
 
   /* One of the visitor's own games, for comparing with the recommendations.
@@ -257,11 +257,11 @@
     const rest = all.filter((t) => !shared.includes(t));
     const tags = listOf("matched", [...shared.map((t) => traitItem(t, "✓ ")), ...rest.map((t) => traitItem(t))]);
     [...tags.children].slice(shared.length).forEach((item) => item.classList.add("other"));
-    return make("article", { className: "card" }, ...basics(game), tags);
+    return make("article", { className: "card" }, basics(game), tags);
   }
 
   function card({ game, matched, reason }, i) {
-    const parts = [make("span", { className: "rank" }, `#${i + 1}`), ...basics(game),
+    const parts = [make("span", { className: "rank" }, `#${i + 1}`), basics(game),
       listOf("matched", matched.map((trait) => traitItem(trait, "✓ "))), make("p", {}, reason)];
     if (game.id) {
       parts.push(make("a", { href: `https://boardgamegeek.com/boardgame/${game.id}`, target: "_blank", rel: "noopener",

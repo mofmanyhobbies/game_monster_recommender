@@ -13,6 +13,7 @@
   --soft: light-dark(#456064, #a6c5c2);
   --card: light-dark(#fff, #122d31);
   --line: light-dark(#d3e6e2, #28494d);
+  --card-top: light-dark(#dff1ed, #1d444a);
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -84,6 +85,7 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 .tip .tip-label { margin-top: 8px; font-size: 13px; color: var(--soft); }
 .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+.card-top { display: flex; flex-direction: column; gap: 10px; margin: -18px -18px 4px; padding: 18px 18px 14px; border-radius: 15px 15px 0 0; background: var(--card-top); }
 .card h3 { margin: 6px 0 0; font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
 .card h3 span { font-weight: 400; color: var(--soft); font-size: 15px; }
 .card p { margin: 0; }
@@ -93,10 +95,10 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 .card:nth-child(4n+3) { --splash: var(--yellow); }
 .card:nth-child(4n+4) { --splash: var(--mint); }
 .meta, .matched { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
-.meta li { border-radius: 8px; padding: 3px 9px; background: light-dark(#e6f3f0, #1f4246); }
+.meta li { border-radius: 8px; padding: 3px 9px; background: var(--card); }
 .matched li { font-weight: 500; border-radius: 999px; padding: 3px 10px; background: var(--mint); color: var(--on-splash); }
 .weight { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); }
-.weight i { flex: 1; height: 8px; border-radius: 9px; background: var(--line); overflow: hidden; max-width: 140px; }
+.weight i { flex: 1; height: 8px; border-radius: 9px; background: light-dark(#b9d5cf, #0a1d20); overflow: hidden; max-width: 140px; }
 .weight b { display: block; height: 100%; background: linear-gradient(90deg, var(--mint), var(--yellow), var(--pink)); }
 .jump { margin: 12px 0 0 !important; }
 .jump a, .links a { color: light-dark(#0b5a60, #5fe3d6); font-weight: 500; }
