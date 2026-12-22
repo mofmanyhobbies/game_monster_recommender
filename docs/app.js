@@ -199,8 +199,8 @@
 
   const amount = engine.games.length.toLocaleString("en-GB");
   if (window.GAME_DATA.source === "bgg") {
-    $("source").append(`Covers ${amount} games. `,
-      make("a", { href: "https://boardgamegeek.com" }, "Powered by BGG"), ".");
+    $("source").textContent = `Covers ${amount} games.`;
+    $("bgg").hidden = false; // BGG requires its logo wherever its data is used
   } else $("source").textContent = `Test version covering ${amount} games. Play times and complexity are approximate.`;
   hint();
 })();

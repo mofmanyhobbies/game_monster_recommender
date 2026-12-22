@@ -71,7 +71,7 @@ After changing the game data or the matching settings, run `python scripts/build
 | `docs/style.css` | Colours and layout |
 | `docs/app.js` | Search box, filters and results |
 | `docs/engine.js` | The matching engine, running in the visitor's browser |
-| `docs/img/` | Logo and icons, copied unchanged from `assets/brand/` |
+| `docs/img/` | Logo and icons, copied unchanged from `assets/brand/`, plus the "Powered by BGG" logo BGG requires |
 | `docs/site.webmanifest` | Name and icons used when someone adds the site to their phone's home screen |
 | `docs/data/games.js` | The packaged game data. Made by the script, so don't edit it |
 

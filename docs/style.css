@@ -86,7 +86,8 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 .empty { grid-column: 1 / -1; border: 2px dashed var(--line); border-radius: 16px; padding: 28px; text-align: center; color: var(--soft); }
 footer { font-size: 13px; color: var(--soft); padding-bottom: 40px !important; }
 footer p { margin: 0 0 6px; }
-footer a { color: inherit; }
+.bgg { display: inline-block; margin: 0 0 12px; }
+.bgg img { display: block; width: 216px; height: auto; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 720px) { .logo { position: static; width: 200px; margin: 0 0 20px; } }
