@@ -20,5 +20,5 @@
   "confidence": "high",
   "notes": "You lose points for tiles you can't use, not for empty spaces, so I left out the gaps trait.",
   "rulebook": "Next Move Games (2018)",
-  "approved": false
+  "approved": true
 }

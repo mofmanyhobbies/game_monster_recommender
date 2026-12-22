@@ -18,5 +18,5 @@
   "confidence": "high",
   "notes": "Passing only skips that turn, so you can come back in. That's why it doesn't have the dropping out trait.",
   "rulebook": "Helvetiq, English edition",
-  "approved": false
+  "approved": true
 }
