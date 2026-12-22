@@ -73,6 +73,10 @@ To read the profiles side by side, run `python scripts/show_profiles.py` and ope
 
 Once a profile is marked `"approved": true`, its rulebook traits (the yellow ones on that page) count towards the recommendations. Run `python scripts/build_site.py` to pass them on to the website. Sharing a rulebook trait lifts a game, but not sharing one never counts against it, because we've only read some of the rulebooks.
 
+## Main features
+
+`data/own/main_features.csv` lists the two to four things that each game we've read is really about. They count double when finding matches, so a game is compared on what matters most in it. Separate them with semicolons, use only tags the game already has, and put `yes` in the "Approved" column to switch a row on. Then run `python scripts/build_site.py`.
+
 ## Checking the recommendations
 
 | Command | What it does |
@@ -118,7 +122,7 @@ After changing `docs/collection.js`, open `tests/collection_check.html`. It shou
 
 ## "Games like..." pages
 
-These are sample pages for now. `python scripts/build_pages.py` makes five of them in `docs/games-like/`, or add game titles in quotes to make others. Double-click a page to open it. Each one asks search engines to list it only if we've read the game's rulebook or its matches are strong.
+These are sample pages for now. `python scripts/build_pages.py` makes five of them in `docs/games-like/`, or add game titles in quotes to make others. Double-click a page to open it. Each one asks search engines to list it only if its matches are strong, or if they're reasonable and we've read the game's rulebook.
 
 ## Safety checks
 

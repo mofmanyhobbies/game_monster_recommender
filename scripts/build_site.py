@@ -30,7 +30,7 @@ FEWEST_RATINGS = 100
 JUST_EXTRAS = re.compile(
     r"\b(promos?|promotional|fan|fan-designed|goodie|adventskalender|advent|bonus\w*|stickers?|"
     r"sleeves?|playmat|inserts?|calendar|kickstarter|upgrade|brettspiel\w*|spielbox)\b", re.IGNORECASE)
-SETTINGS = ("KIND_STRENGTH", "MINOR_KINDS", "SERIES_LIMIT", "SHARED_BOOST", "WORST_MATCH_SHARE", "FOCUS_SHARE",
+SETTINGS = ("KIND_STRENGTH", "MAIN_FEATURE", "MINOR_KINDS", "SERIES_LIMIT", "SHARED_BOOST", "WORST_MATCH_SHARE", "FOCUS_SHARE",
             "SHARED_ENOUGH", "WEIGHT_PENALTY", "HEAVIER_PENALTY", "TIME_PENALTY",
             "LIGHT_UP_TO", "HEAVY_FROM", "SAID_BETTER")
 FILTERS = (
@@ -85,6 +85,7 @@ def pack(games, source):
         "glossary": glossary({label for label, _ in traits}, source),
         "games": packed,
         "checked": [game["id"] for game in games if game["checked"]],
+        "main": [[game["id"], [numbers[t, game["traits"][t]] for t in game["main"]]] for game in games if game["main"]],
     }
 
 

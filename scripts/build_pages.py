@@ -8,8 +8,8 @@ approved rulebook profile, then its ten closest matches. The pages are plain
 HTML with no scripts, so they work everywhere and are quick to load. The
 pop-out explanations use the browser's own pop-out feature.
 
-Search engines punish thin pages, so a page only asks to be listed if we've
-read the rulebook or its matches are strong. The rest say "noindex".
+Search engines punish thin pages, so a page only asks to be listed if its
+matches are strong, or if they're reasonable and we've read the rulebook. The rest say "noindex".
 """
 
 import argparse
@@ -27,6 +27,7 @@ ADDRESS = "https://recommender.gamemonster.co.uk"
 SAMPLES = ("Wingspan", "Flip 7", "Codenames", "Azul", "Catan")
 PICKS = 10
 STRONG = 0.55           # average match score that earns a place in search engines
+REASONABLE = 0.35       # the same, if we've read the game's rulebook
 TRAITS_SHOWN = 8
 LONGEST_IN_TITLE = 24   # a longer trait would be cut off in search results
 
@@ -136,7 +137,7 @@ def make_page(game, answer, profiles, names, linked, worth, explained):
     """
     picks = answer["picks"]
     profile = profiles.get(game["id"])
-    listed = len(picks) == PICKS and bool(profile or sum(p["score"] for p in picks) / PICKS >= STRONG)
+    listed = len(picks) == PICKS and sum(p["score"] for p in picks) / PICKS >= (REASONABLE if profile else STRONG)
     title = escape(game["name"])
     address = f"{ADDRESS}/games-like/{names[game['id']]}"
 

@@ -15,7 +15,8 @@ be swapped for another.
 
 Only some games have a rulebook profile ("checked" games). For the rest we
 don't know whether a rulebook trait applies. So sharing one lifts a game, but
-not sharing one never counts against it.
+not sharing one never counts against it. For those games we also list the main
+features, what the game is really about, and those count for more.
 """
 
 import csv
@@ -33,6 +34,7 @@ PHRASES_FILE = ROOT / "data" / "own" / "phrases.csv"  # our wording for BGG's la
 EXTRA_TAGS_FILE = ROOT / "data" / "own" / "extra_tags.csv"  # traits BGG has no label for
 PROFILES = ROOT / "data" / "profiles"  # one file per game, written from its rulebook
 RULEBOOK_TRAITS_FILE = ROOT / "data" / "own" / "rulebook_traits.csv"
+MAIN_FEATURES_FILE = ROOT / "data" / "own" / "main_features.csv"  # what each game is really about
 
 # ---------- Settings that change the results ----------
 KIND_STRENGTH = {
@@ -43,6 +45,7 @@ KIND_STRENGTH = {
     "detail": 0.3,      # small rules, such as how turn order works
 }
 MINOR_KINDS = ("style", "theme", "detail")  # not enough to say two games play alike
+MAIN_FEATURE = 2.0      # how many times more a game's main features count
 SHARED_BOOST = 3.0      # extra importance for traits your games share
 WORST_MATCH_SHARE = 0.65  # how much the least-reflected game decides the score
 FOCUS_SHARE = 0.2       # how much to favour games without lots of unrelated traits
@@ -61,8 +64,9 @@ HEAVY_FROM = 3.3
 
 # ---------- Loading data into one common format ----------
 # Each game: id, name, year, min_players, max_players, playing_time, weight,
-# traits as {label: kind}, series as a list of names, and checked (True if it
-# has an approved rulebook profile).
+# traits as {label: kind}, series as a list of names, checked (True if it has an
+# approved rulebook profile), and main as a list of its main features, if we've
+# chosen them.
 
 # Listed by BGG as games, but not something you can buy and play by itself.
 LEFT_OUT = {
@@ -108,6 +112,19 @@ def load_extra_tags(path=EXTRA_TAGS_FILE):
 def read_new_traits(path=RULEBOOK_TRAITS_FILE):
     """The approved rulebook traits and their explanations."""
     return {row["Trait"]: row["Explanation"] for row in read_phrase_book(path)}
+
+
+def load_main_features(path=MAIN_FEATURES_FILE):
+    """{BGG number: [its main features]}, for the rows marked "yes"."""
+    return {int(row["BGG number"]): [trait.strip() for trait in row["Main features"].split(";")]
+            for row in read_phrase_book(path) if row["Approved"].strip().lower() == "yes"}
+
+
+def add_main_features(games, features=None):
+    features = load_main_features() if features is None else features
+    for game in games:
+        game["main"] = [t for t in features.get(game["id"], ()) if t in game["traits"]]
+    return games
 
 
 def load_profiles(folder=PROFILES):
@@ -182,7 +199,8 @@ def load_bgg(path=BGG_FILE, phrases=None, extra_tags=None):
         traits.update(extra_tags.get(record["id"], {}))
         series = [name for name in record["families"] if name not in NOT_A_SERIES]
         games.append(common_format(record, record["id"], traits, series))
-    return add_profiles(link_versions(games, {r["id"]: r["designers"] or [] for r in records}))
+    games = link_versions(games, {r["id"]: r["designers"] or [] for r in records})
+    return add_main_features(add_profiles(games))
 
 
 def load_own(path=OWN_FILE):
@@ -198,7 +216,7 @@ def load_own(path=OWN_FILE):
 def common_format(record, game_id, traits, series=()):
     fields = ("name", "year", "min_players", "max_players", "playing_time", "weight")
     return {"id": game_id, **{field: record[field] for field in fields},
-            "traits": traits, "series": list(series), "checked": False}
+            "traits": traits, "series": list(series), "checked": False, "main": []}
 
 
 def simplify(title):
@@ -235,7 +253,9 @@ class Recommender:
         return starts_with
 
     def value(self, game, trait):
-        return self.rarity[trait] * KIND_STRENGTH[game["traits"][trait]]
+        """How much a trait says about a game."""
+        main = MAIN_FEATURE if trait in game.get("main", ()) else 1
+        return self.rarity[trait] * KIND_STRENGTH[game["traits"][trait]] * main
 
     def ranked_traits(self, game, traits):
         return sorted(traits, key=lambda t: (-round(self.value(game, t), 9), t))

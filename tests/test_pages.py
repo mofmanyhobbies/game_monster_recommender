@@ -36,7 +36,7 @@ class PageTests(unittest.TestCase):
 
     def test_only_strong_pages_are_listed(self):
         profile = {"turn": "a", "key_decision": "b", "tension": "c"}
-        for score, has, listed in ((0.7, None, True), (0.2, None, False), (0.2, profile, True)):
+        for score, has, listed in ((0.7, None, True), (0.4, None, False), (0.4, profile, True), (0.2, profile, False)):
             page, answer = build(score=score, profile=has)
             self.assertEqual(answer, listed)
             self.assertEqual('content="noindex"' in page, not listed)

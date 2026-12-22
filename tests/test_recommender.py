@@ -184,6 +184,24 @@ class RulebookTraitTests(unittest.TestCase):
         self.assertEqual(games[1], {"id": 2, "traits": {}, "checked": False})
 
 
+class MainFeatureTests(unittest.TestCase):
+    def test_a_main_feature_counts_for_more(self):
+        games = [game("Mine", ["trading", "routes"]), game("Trader", ["trading", "x"]), game("Builder", ["routes", "y"])]
+        for feature, best in (("trading", "Trader"), ("routes", "Builder")):
+            games[0]["main"] = [feature]
+            self.assertEqual(names(Recommender(games).recommend([games[0]]))[0], best)
+
+    def test_the_list_is_tidy(self):
+        rows = recommender.read_phrase_book(recommender.MAIN_FEATURES_FILE)
+        self.assertEqual({row["Approved"] for row in rows} - {"yes", "no"}, set())
+        self.assertEqual(len({row["BGG number"] for row in rows}), len(rows))
+        if recommender.BGG_FILE.exists():
+            games = {g["id"]: g for g in load_bgg()}
+            for number, features in recommender.load_main_features().items():
+                self.assertIn(len(features), (2, 3, 4), number)
+                self.assertEqual(games[number]["main"], features)  # every feature is one the game has
+
+
 class DataTests(unittest.TestCase):
     def load(self, **details):
         record = {"id": 7, "name": "X", "year": 2020, "min_players": 1, "max_players": 2,

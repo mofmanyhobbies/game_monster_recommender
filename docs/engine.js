@@ -21,9 +21,11 @@ const GameEngine = (() => {
   /* Turn the packaged data back into games. traits is a Map of label to kind. */
   function unpack(data) {
     const checked = new Set(data.checked);
+    const main = new Map(data.main.map(([id, numbers]) => [id, new Set(numbers.map((n) => data.traits[n][0]))]));
     return data.games.map(([id, name, year, minPlayers, maxPlayers, time, weight, traits, series = []]) => ({
       id, name, year, minPlayers, maxPlayers, time, weight, series,
       checked: checked.has(id),
+      main: main.get(id),   // what the game is really about, if we've chosen it
       search: simplify(name),
       traits: new Map(traits.map((number) => data.traits[number])),
     }));
@@ -59,7 +61,8 @@ const GameEngine = (() => {
     for (const trait of rulebook) rarity.set(trait, Math.log(checked.length / counts.get(trait)));
     // Sharing a rulebook trait lifts a game, but not sharing one never counts against it.
     const counted = (traits, other) => [...traits].filter((t) => other.has(t) || !rulebook.has(t));
-    const value = (game, trait) => rarity.get(trait) * S.KIND_STRENGTH[game.traits.get(trait)];
+    // How much a trait says about a game. Its main features count for more.
+    const value = (game, trait) => rarity.get(trait) * S.KIND_STRENGTH[game.traits.get(trait)] * (game.main?.has(trait) ? S.MAIN_FEATURE : 1);
 
     function rankedTraits(game, traits = [...game.traits.keys()]) {
       return [...traits].sort((a, b) => tidy(value(game, b)) - tidy(value(game, a)) || byText(a, b));
