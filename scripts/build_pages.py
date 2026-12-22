@@ -5,7 +5,8 @@
 
 Each page goes in docs/games-like/. It shows how the game plays, if we have an
 approved rulebook profile, then its ten closest matches. The pages are plain
-HTML with no scripts, so they work everywhere and are quick to load.
+HTML with no scripts, so they work everywhere and are quick to load. The
+pop-out explanations use the browser's own pop-out feature.
 
 Search engines punish thin pages, so a page only asks to be listed if we've
 read the rulebook or its matches are strong. The rest say "noindex".
@@ -18,6 +19,7 @@ import unicodedata
 from collections import Counter
 from html import escape
 
+from build_site import glossary
 from recommender import ROOT, Recommender, join_words, load_bgg, load_profiles
 
 PAGES = ROOT / "docs" / "games-like"
@@ -80,8 +82,26 @@ def bgg(game, text):
             f'aria-label="{escape(game["name"])} on BoardGameGeek (opens in a new tab)">{text}</a>')
 
 
-def tags(traits, kind):
-    return f'<ul class="{kind}">' + "".join(f"<li>{escape(t)}</li>" for t in traits) + "</ul>"
+def tip_id(trait):
+    return "tip-" + re.sub(r"[^a-z0-9]+", "-", trait.lower()).strip("-")
+
+
+def tags(traits, kind, explained, before=""):
+    """A list of traits. Those we can explain are buttons that open a pop-out."""
+    items = []
+    for trait in traits:
+        text = escape(before + trait)
+        if trait in explained:
+            text = f'<button type="button" class="term" popovertarget="{tip_id(trait)}">{text}</button>'
+        items.append(f"<li>{text}</li>")
+    return f'<ul class="{kind}">' + "".join(items) + "</ul>"
+
+
+def tips(traits, explained):
+    """The pop-outs themselves, one for each trait on the page."""
+    return "\n".join(f'<div id="{tip_id(t)}" class="tip" popover role="dialog" aria-labelledby="{tip_id(t)}-title">'
+                     f'<h2 id="{tip_id(t)}-title">{escape(t)}</h2><p>{escape(explained[t])}</p></div>'
+                     for t in dict.fromkeys(traits) if t in explained)
 
 
 def facts(game):
@@ -95,7 +115,7 @@ def year(game):
     return f" <span>({game['year']})</span>" if game["year"] else ""
 
 
-def card(number, pick, game, profile, link):
+def card(number, pick, game, profile, link, explained):
     other = pick["game"]
     name = f'<a href="{link}">{escape(other["name"])}</a>' if link else escape(other["name"])
     lines = [compare(other, game)]
@@ -103,15 +123,16 @@ def card(number, pick, game, profile, link):
         lines.append(f"The big choice: {profile['key_decision']}")
     return (f'<article class="card"><span class="rank">#{number}</span>\n'
             f'<div class="card-top"><h3>{name}{year(other)}</h3>{facts(other)}</div>\n'
-            f'{tags(("✓ " + t for t in pick["matched"]), "matched")}\n'
+            f'{tags(pick["matched"], "matched", explained, "✓ ")}\n'
             + "".join(f"<p>{escape(line)}</p>\n" for line in lines if line)
             + f'{bgg(other, "See it on BoardGameGeek ↗")}</article>')
 
 
-def make_page(game, answer, profiles, names, linked, worth):
+def make_page(game, answer, profiles, names, linked, worth, explained):
     """Returns (the page's HTML, whether search engines may list it).
 
-    worth says how much each of the game's traits tells you about it.
+    worth says how much each of the game's traits tells you about it, and
+    explained holds the pop-out text for each trait: {trait: explanation}.
     """
     picks = answer["picks"]
     profile = profiles.get(game["id"])
@@ -142,10 +163,14 @@ def make_page(game, answer, profiles, names, linked, worth):
         plays += [f"<p>{escape(profile['turn'])}</p>",
                   f"<p><strong>The big choice:</strong> {escape(profile['key_decision'])}</p>",
                   f"<p><strong>What makes it exciting:</strong> {escape(profile['tension'])}</p>"]
-    plays += [tags(answer["common_ground"][:TRAITS_SHOWN], "traits"), f'<p>{bgg(game, f"{title} on BoardGameGeek ↗")}</p>']
+    plays += [tags(answer["common_ground"][:TRAITS_SHOWN], "traits", explained), f'<p>{bgg(game, f"{title} on BoardGameGeek ↗")}</p>']
     cards = "\n".join(card(i, p, game, profiles.get(p["game"]["id"]),
-                           f"{names[p['game']['id']]}.html" if p["game"]["id"] in linked else "")
+                           f"{names[p['game']['id']]}.html" if p["game"]["id"] in linked else "", explained)
                       for i, p in enumerate(picks, 1))
+
+    on_page = answer["common_ground"][:TRAITS_SHOWN] + [t for p in picks for t in p["matched"]]
+    if any(t in explained for t in on_page):
+        plays.insert(-1, '<p class="tip-hint">New to board games? Press any underlined phrase to see what it means.</p>')
 
     newline = "\n"
     return f"""<!DOCTYPE html>
@@ -196,6 +221,8 @@ def make_page(game, answer, profiles, names, linked, worth):
 </section>
 </main>
 
+{tips(on_page, explained)}
+
 <footer class="wrap">
   <a class="bgg" href="https://boardgamegeek.com">
     <picture>
@@ -224,10 +251,12 @@ def main():
         else:
             print(f"We don't have {title}.")
     linked = {g["id"] for g in wanted}
+    every_trait = {trait for game in games for trait in game["traits"]}
+    explained = {trait: entry[0] for trait, entry in glossary(every_trait, "bgg").items() if entry[0]}
     PAGES.mkdir(parents=True, exist_ok=True)
     for game in wanted:
         worth = {trait: engine.value(game, trait) for trait in game["traits"]}
-        page, listed = make_page(game, engine.recommend([game], count=PICKS), profiles, names, linked, worth)
+        page, listed = make_page(game, engine.recommend([game], count=PICKS), profiles, names, linked, worth, explained)
         path = PAGES / f"{names[game['id']]}.html"
         path.write_text(page, encoding="utf-8", newline="\n")
         print(f"{path.relative_to(ROOT)}: {'can be listed in' if listed else 'hidden from'} search engines")

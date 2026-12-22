@@ -144,6 +144,11 @@ footer p { margin: 0 0 6px; }
 .like #common a, .card h3 a { color: light-dark(#0b5a60, #5fe3d6); }
 .like .card h3 a { font-size: inherit; font-weight: inherit; }
 .like .picks { margin: 0 0 24px; font-size: 26px; }
+.like #common > .tip-hint { margin: 12px 0 0; font-size: 14px; color: var(--soft); }
+.like .tip { position: fixed; inset: 0; margin: auto; height: max-content; }
+@supports (position-area: bottom) { /* newer browsers can put it next to the word that was pressed */
+  .like .tip { position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; inset: auto; margin: 8px 12px 8px 0; }
+}
 .like .more .jump { margin: 0 !important; }
 
 /* ---------- Small screens ---------- */

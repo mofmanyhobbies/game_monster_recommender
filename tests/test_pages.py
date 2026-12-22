@@ -24,7 +24,7 @@ def build(name="Plain", score=0.7, profile=None):
     games = [main, *(p["game"] for p in picks)]
     answer = {"picks": picks, "common_ground": ["engine building", "nature theme"]}
     return make_page(main, answer, {1: profile} if profile else {}, slugs(games), {1, 2},
-                     {"engine building": 2, "nature theme": 1})
+                     {"engine building": 2, "nature theme": 1}, {"engine building": BAD})
 
 
 class PageTests(unittest.TestCase):
@@ -40,6 +40,12 @@ class PageTests(unittest.TestCase):
             page, answer = build(score=score, profile=has)
             self.assertEqual(answer, listed)
             self.assertEqual('content="noindex"' in page, not listed)
+
+    def test_every_pop_out_button_has_one_pop_out(self):
+        page, _ = build()
+        self.assertEqual(set(re.findall('popovertarget="([^"]+)"', page)), {"tip-engine-building"})
+        self.assertEqual(page.count('id="tip-engine-building"'), 1)
+        self.assertNotIn("tip-nature-theme", page)  # we have no explanation for it here
 
     def test_bgg_is_credited_and_every_game_links_to_it(self):
         page, _ = build()
