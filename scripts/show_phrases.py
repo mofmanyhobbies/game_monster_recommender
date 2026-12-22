@@ -74,7 +74,7 @@ def main():
 
     def row(entry):
         label = entry["BGG label"]
-        return (label, entry["What visitors see"] or "(left out)", entry["Explanation"],
+        return (label or "(our own tag)", entry["What visitors see"] or "(left out)", entry["Explanation"],
                 " and ".join(sorted(lists[label])),
                 len(used[label]), ", ".join(used[label][:3]))
 

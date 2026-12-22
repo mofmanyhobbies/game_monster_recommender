@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BGG_FILE = ROOT / "data" / "games.json"
 OWN_FILE = ROOT / "data" / "own" / "games.json"
 PHRASES_FILE = ROOT / "data" / "own" / "phrases.csv"  # our wording for BGG's labels
+EXTRA_TAGS_FILE = ROOT / "data" / "own" / "extra_tags.csv"  # traits BGG has no label for
 
 # ---------- Settings that change the results ----------
 KIND_STRENGTH = {
@@ -73,11 +74,26 @@ def load_phrases(path=PHRASES_FILE):
     label out. BGG's own data is never changed.
     """
     return {row["BGG label"]: (row["What visitors see"].strip(), row["Kind"].strip())
-            for row in read_phrase_book(path)}
+            for row in read_phrase_book(path) if row["BGG label"]}
 
 
-def load_bgg(path=BGG_FILE, phrases=None):
+def load_extra_tags(path=EXTRA_TAGS_FILE):
+    """Our own tags for BGG's games: {BGG number: {tag: kind}}.
+
+    Only rows marked "yes" are used. Each tag's kind comes from the phrase book.
+    """
+    kinds = {row["What visitors see"].strip(): row["Kind"].strip() for row in read_phrase_book()}
+    tags = {}
+    for row in read_phrase_book(path):
+        if row["Use"].strip().lower() == "yes":
+            tag = row["Tag"].strip()
+            tags.setdefault(int(row["BGG number"]), {})[tag] = kinds[tag]
+    return tags
+
+
+def load_bgg(path=BGG_FILE, phrases=None, extra_tags=None):
     phrases = load_phrases() if phrases is None else phrases
+    extra_tags = load_extra_tags() if extra_tags is None else extra_tags
     games = []
     for record in json.loads(Path(path).read_text(encoding="utf-8"))["games"]:
         if record["id"] in LEFT_OUT:
@@ -90,6 +106,7 @@ def load_bgg(path=BGG_FILE, phrases=None):
             phrase, kind = phrases.get(name, (name, usual_kind))
             if phrase:
                 traits.setdefault(phrase, kind)
+        traits.update(extra_tags.get(record["id"], {}))
         series = [name for name in record["families"] if name not in NOT_A_SERIES]
         games.append(common_format(record, record["id"], traits, series))
     return games

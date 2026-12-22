@@ -48,7 +48,7 @@ def glossary(traits, source):
         if phrase in traits:
             entry = entries.setdefault(phrase, ["", []])
             entry[0] = entry[0] or row["Explanation"].strip()
-            if source == "bgg":
+            if source == "bgg" and row["BGG label"]:
                 entry[1].append(row["BGG label"])
     return {phrase: entry for phrase, entry in entries.items() if any(entry)}
 

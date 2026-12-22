@@ -61,6 +61,10 @@ To test the script without contacting BGG, run `python -m unittest discover test
 
 Two labels with exactly the same phrase count as one trait, so only do that if they mean the same thing. Leave the phrase blank to ignore a label. BGG's own data file is never changed. The tests check for clashes and missing labels. For a readable version with example games, run `python scripts/show_phrases.py` and open `phrase-book.html`.
 
+## Adding our own tags
+
+BGG has no label for some things, such as engine building. `data/own/extra_tags.csv` lists games we've tagged ourselves. In the "Use" column, `yes` switches a tag on, `no` leaves it off, and `check` means it's a suggestion waiting for a decision (also off). A new tag also needs a row in the phrase book, with the BGG label left blank. After any change, run `python scripts/build_site.py`.
+
 ## Checking the recommendations
 
 | Command | What it does |

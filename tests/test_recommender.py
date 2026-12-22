@@ -163,6 +163,17 @@ class DataTests(unittest.TestCase):
         self.assertLessEqual(kinds, set(recommender.KIND_STRENGTH))
 
 
+    def test_only_approved_extra_tags_are_used(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "tags.csv"
+            path.write_text("BGG number,Game,Tag,Use,Why\n7,X,engine building,Yes,\n8,Y,engine building,check,\n")
+            self.assertEqual(recommender.load_extra_tags(path), {7: {"engine building": "mechanism"}})
+
+    def test_extra_tags_list_is_tidy(self):
+        rows = recommender.read_phrase_book(recommender.EXTRA_TAGS_FILE)
+        self.assertEqual({row["Use"] for row in rows} - {"yes", "no", "check"}, set())
+        self.assertEqual(len({(row["BGG number"], row["Tag"]) for row in rows}), len(rows))
+
     def test_left_out_games_are_not_loaded(self):
         with self.assertRaises(IndexError):
             self.load(id=next(iter(recommender.LEFT_OUT)))
