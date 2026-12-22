@@ -1,0 +1,31 @@
+{
+  "id": 13,
+  "name": "Catan",
+  "turn": "You roll two dice, and everyone with a settlement or city beside a matching number collects resources. Then you can swap with the other players or the bank, and spend what you have on roads, settlements, cities and special cards.",
+  "traits": [
+    "chance deciding who gets resources",
+    "trading between players",
+    "negotiation",
+    "route building",
+    "building on what's already been placed",
+    "a race to finish first",
+    "direct attacks on other players",
+    "an advantage that changes hands",
+    "a board that changes each game",
+    "a hex grid",
+    "hidden scores",
+    "hand management",
+    "dice"
+  ],
+  "key_decision": "Do you trade for what you need now, even if it helps a rival, or wait for the dice?",
+  "tension": "Good spots get taken quickly, and a seven can cost you half a big hand and send the robber to block your resources.",
+  "interaction": 4,
+  "luck_vs_skill": 3,
+  "downtime": 2,
+  "ending": "When someone has 10 points on their own turn.",
+  "scoring": "Points for settlements, cities and some hidden cards, plus two each for the longest road and the largest army. The first to 10 wins.",
+  "confidence": "high",
+  "notes": "Everyone can collect resources on every roll, and only the player whose turn it is can trade. The longest road and largest army are the advantages that change hands. BGG also lists buying and selling at a market, but swapping with the bank at set rates is a loose fit, so I left it out here.",
+  "rulebook": "Catan Studio, English rules and almanac, 2015 edition",
+  "approved": false
+}
