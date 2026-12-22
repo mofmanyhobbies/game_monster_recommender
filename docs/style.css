@@ -71,8 +71,6 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 .compare { margin-top: 12px; font-size: 16px; }
 .compare .card { background: var(--bg); }
 .matched .other { background: none; box-shadow: inset 0 0 0 1px light-dark(#6f9a96, #4f7a78); color: inherit; }
-#common .labels { margin-top: auto; color: var(--soft); font-size: 13px; }
-#common .labels p { margin: 0; }
 #common > .tip-hint { margin: 12px 0 0; font-size: 14px; color: var(--soft); }
 
 /* ---------- Pop-out explanations ---------- */

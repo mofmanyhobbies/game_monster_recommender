@@ -257,12 +257,7 @@
     const rest = all.filter((t) => !shared.includes(t));
     const tags = listOf("matched", [...shared.map((t) => traitItem(t, "✓ ")), ...rest.map((t) => traitItem(t))]);
     [...tags.children].slice(shared.length).forEach((item) => item.classList.add("other"));
-    const parts = [...basics(game), tags];
-    const labels = all.flatMap((t) => (glossary[t]?.[1]?.length ? [glossary[t][1].join(" / ")] : []));
-    if (labels.length) {
-      parts.push(make("details", { className: "labels" }, make("summary", {}, "BoardGameGeek's labels"), make("p", {}, labels.join(", "))));
-    }
-    return make("article", { className: "card" }, ...parts);
+    return make("article", { className: "card" }, ...basics(game), tags);
   }
 
   function card({ game, matched, reason }, i) {
