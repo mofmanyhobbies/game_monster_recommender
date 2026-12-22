@@ -100,8 +100,10 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 .weight { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); }
 .weight i { flex: 1; height: 8px; border-radius: 9px; background: light-dark(#b9d5cf, #0a1d20); overflow: hidden; max-width: 140px; }
 .weight b { display: block; height: 100%; background: linear-gradient(90deg, var(--mint), var(--yellow), var(--pink)); }
-.jump { margin: 12px 0 0 !important; }
-.jump a, .links a { color: light-dark(#0b5a60, #5fe3d6); font-weight: 500; }
+.jump { margin: 16px 0 0 !important; }
+.jump a { display: inline-block; padding: 10px 18px; border-radius: 12px; background: var(--yellow); color: #2b2100; font-weight: 700; text-decoration: none; }
+.jump a:hover { text-decoration: underline; }
+.links a { color: light-dark(#0b5a60, #5fe3d6); font-weight: 500; }
 .more { margin-top: 36px; padding: 20px; border: 1px solid var(--line); border-top: 6px solid var(--pink); border-radius: 16px; background: var(--card); scroll-margin-top: 12px; }
 .more h2 { margin: 0 0 6px; font-size: 24px; line-height: 1.2; }
 .more p { margin: 0 0 16px; }
@@ -120,4 +122,4 @@ footer p { margin: 0 0 6px; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 720px) { .logo { position: static; width: 200px; margin: 0 0 20px; } }
-@media (max-width: 480px) { .go { width: 100%; } }
+@media (max-width: 480px) { .go { width: 100%; } .jump a { display: block; text-align: center; } }

@@ -299,7 +299,7 @@
       : "If you want more of the same, try another version of a game you already love.";
     if (blocks.length) {
       $("common").append(make("p", { className: "jump" },
-        make("a", { href: "#more" }, anyExpansions ? "Or see expansions for what you already have ↓" : "Or see other versions of what you already have ↓")));
+        make("a", { href: "#more" }, `See ${anyExpansions ? "expansions for" : "other versions of"} your ${chosen.length === 1 ? "game" : "games"} ↓`)));
     }
   }
 
