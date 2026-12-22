@@ -1,0 +1,27 @@
+{
+  "id": 421606,
+  "name": "Knitting Circle",
+  "turn": "Everyone moves their cat one or two spaces around a shared circle, taking a yarn tile each time. After four turns each, you all knit at once, filling garment cards with yarn from top to bottom to make stripes, blocks or other patterns.",
+  "traits": [
+    "choosing actions around a wheel",
+    "strict rules on where pieces go",
+    "building patterns",
+    "tile laying",
+    "drafting from a shared display",
+    "contracts to fulfil",
+    "set collection",
+    "puzzly choices",
+    "solo play"
+  ],
+  "key_decision": "Finish a garment now, or make it longer for more points?",
+  "tension": "Each stitch only fits a matching space, and a garment with no pattern loses you points.",
+  "interaction": 2,
+  "luck_vs_skill": 4,
+  "downtime": 2,
+  "ending": "After six rounds.",
+  "scoring": "Points for finished garments, their bonuses and matching buttons, minus three for each garment with no pattern. The highest total wins.",
+  "confidence": "high",
+  "notes": "Yarn comes as knit or purl, and each space takes only one kind, so “strict rules on where pieces go” fits. Your button goals are face up, so they aren't secret. I read the main game, not the scenarios or family version in detail.",
+  "rulebook": "Flatout Games and AEG, English rules",
+  "approved": false
+}

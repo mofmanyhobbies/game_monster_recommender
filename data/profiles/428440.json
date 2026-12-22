@@ -1,0 +1,27 @@
+{
+  "id": 428440,
+  "name": "Shallow Sea",
+  "turn": "You take a tile and a fish, usually from a matching pair on show, and add them to your own sea. Surround coral with the right colours of fish to finish it, then use finished coral and fish to finish the sea creatures.",
+  "traits": [
+    "filling your own board",
+    "setting off chain reactions",
+    "tile laying",
+    "fitting pieces onto a grid",
+    "building patterns",
+    "drafting from a shared display",
+    "set collection",
+    "puzzly choices",
+    "solo play"
+  ],
+  "key_decision": "When one fish finishes several tiles, which do you finish first?",
+  "tension": "Finishing coral uses up one of its fish, which can spoil the tile next to it.",
+  "interaction": 1,
+  "luck_vs_skill": 4,
+  "downtime": 2,
+  "ending": "When everyone has just four empty spaces left, after 17 turns each.",
+  "scoring": "Points for finished tiles, different sea creatures, two shared goals and well-placed spare fish. The highest total wins.",
+  "confidence": "high",
+  "notes": "Finishing one tile can finish others, so I added “setting off chain reactions”. New tiles only have to touch one you already have, so I left out “strict rules on where pieces go”. Empty spaces don't cost you points.",
+  "rulebook": "Bad Comet, version 1.0",
+  "approved": false
+}

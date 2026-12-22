@@ -1,0 +1,25 @@
+{
+  "id": 391163,
+  "name": "Forest Shuffle",
+  "turn": "You either draw two cards or play one, paying for it with other cards from your hand. Trees go down first, then animals and plants tuck in around their four sides. Most cards show two creatures, and you use only one.",
+  "traits": [
+    "cards with several uses",
+    "hand management",
+    "building up your own display",
+    "set collection",
+    "drafting from a shared display",
+    "melding or overlapping cards",
+    "symbols that build combos"
+  ],
+  "key_decision": "Which cards do you keep, and which do you give up to pay for them?",
+  "tension": "The cards you pay with go face up in the middle, where anyone can take them.",
+  "interaction": 2,
+  "luck_vs_skill": 3,
+  "downtime": 2,
+  "ending": "As soon as the third winter card is drawn, even in the middle of a turn.",
+  "scoring": "Points for every card in your forest, often depending on what else is there. The highest total wins.",
+  "confidence": "high",
+  "notes": "Some mushrooms give you a card whenever you play a certain type, but that's a small part of the game, so I left out “setting off chain reactions”.",
+  "rulebook": "Lookout Games, English rules",
+  "approved": false
+}

@@ -1,0 +1,25 @@
+{
+  "id": 414317,
+  "name": "Harmonies",
+  "turn": "You take a group of three coloured tokens and place them on your own board to make mountains, trees, rivers and fields. Match the pattern on an animal card and that animal can move in.",
+  "traits": [
+    "filling your own board",
+    "building patterns",
+    "building on what's already been placed",
+    "tile laying",
+    "drafting from a shared display",
+    "puzzly choices",
+    "solo play"
+  ],
+  "key_decision": "Take the tokens that suit your animals, or the ones that finish your landscape?",
+  "tension": "You have to place all three tokens, even the one you didn't want.",
+  "interaction": 1,
+  "luck_vs_skill": 4,
+  "downtime": 2,
+  "ending": "When the bag runs out or someone has two or fewer empty spaces. Everyone gets the same number of turns.",
+  "scoring": "Points for each type of landscape and for the animals you've placed. The highest total wins.",
+  "confidence": "high",
+  "notes": "Only certain colours can be stacked, but any token can go on an empty space, so I left out “strict rules on where pieces go”. The spirit cards that give different powers are optional.",
+  "rulebook": "Libellud, English rules (2024)",
+  "approved": false
+}

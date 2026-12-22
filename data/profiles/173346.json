@@ -1,0 +1,26 @@
+{
+  "id": 173346,
+  "name": "7 Wonders Duel",
+  "turn": "You take one card from a layout where some cards are face down or covered by others. You can build it, sell it for coins or use it to build a wonder. Taking a card can uncover new ones for your rival.",
+  "traits": [
+    "drafting from a shared display",
+    "building up your own display",
+    "cards with several uses",
+    "set collection",
+    "symbols that build combos",
+    "a tug of war",
+    "sudden wins or losses",
+    "engine building"
+  ],
+  "key_decision": "Take the card you want, or the one your rival needs?",
+  "tension": "There are two ways to win on the spot, so you can never ignore armies or science.",
+  "interaction": 4,
+  "luck_vs_skill": 4,
+  "downtime": 1,
+  "ending": "After three ages, or at once if someone reaches the rival capital or collects six different science symbols.",
+  "scoring": "Points for buildings, wonders, armies, progress and coins. If nobody has won early, the highest total wins.",
+  "confidence": "high",
+  "notes": "For two players only. The rules call free buildings “chains”, but that isn't one action setting off others, so “setting off chain reactions” isn't here. Nothing from our own rulebook list fits.",
+  "rulebook": "Repos Production, US English rules (2015)",
+  "approved": false
+}

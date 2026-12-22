@@ -1,0 +1,28 @@
+{
+  "id": 283393,
+  "name": "Aquatica",
+  "turn": "You play one character card, which might bring in new characters, claim a location or push your locations up. Claimed locations slide up in your board as you use them, showing a new reward at each step. You can also use your trained mantas for extra effects, as many as you like.",
+  "traits": [
+    "playing actions and taking them back",
+    "building up your own display",
+    "engine building",
+    "setting off chain reactions",
+    "drafting from a shared display",
+    "hand management",
+    "sliding or pushing pieces",
+    "contracts to fulfil",
+    "different powers for each player",
+    "solo play"
+  ],
+  "key_decision": "Use a location's rewards one at a time, or push past them to score it sooner?",
+  "tension": "You only have room for five locations, and the first to reach each goal gets the most points.",
+  "interaction": 2,
+  "luck_vs_skill": 4,
+  "downtime": 2,
+  "ending": "When someone has met all four goals, or either deck runs out. Everyone then gets one last turn.",
+  "scoring": "Points for the locations you've used up and scored, for goals, and for the cards still in your hand. The highest total wins.",
+  "confidence": "high",
+  "notes": "A used-up location gives you a new manta you can use straight away, so one good turn can keep going. That's why I added “setting off chain reactions”. Locations left on your board score nothing.",
+  "rulebook": "Arcane Wonders, English rules",
+  "approved": false
+}

@@ -1,0 +1,30 @@
+{
+  "id": 351476,
+  "name": "My City: Roll & Build",
+  "turn": "Three dice show the shape and type of the next building, and everyone draws it on their own sheet at the same time. It has to touch something you've already built and can't cross the river. New rules arrive over 12 episodes.",
+  "traits": [
+    "roll-and-write",
+    "dice",
+    "writing on your own sheet",
+    "everyone using the same draw or roll",
+    "choosing actions at the same time",
+    "fitting pieces onto a grid",
+    "filling your own board",
+    "losing points for gaps",
+    "strict rules on where pieces go",
+    "dropping out of the round early",
+    "scenarios or a campaign",
+    "solo play"
+  ],
+  "key_decision": "Squeeze this building in, pass, or stop for good?",
+  "tension": "Empty spaces and passes can cost you points, but so can covering the trees.",
+  "interaction": 1,
+  "luck_vs_skill": 3,
+  "downtime": 1,
+  "ending": "An episode ends when everyone has stopped. The full campaign is 12 episodes.",
+  "scoring": "Points for the trees you leave showing and for groups of buildings, minus rocks, empty spaces and passes. The highest total wins.",
+  "confidence": "high",
+  "notes": "You can stop while the others play on, so “dropping out of the round early” fits. The rules get richer as the campaign goes on, but the sheets come in a big pad, so you can play it all again.",
+  "rulebook": "Thames & Kosmos UK (2022)",
+  "approved": false
+}

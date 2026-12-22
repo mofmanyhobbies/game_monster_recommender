@@ -1,0 +1,27 @@
+{
+  "id": 199792,
+  "name": "Everdell",
+  "turn": "You do one of three things: send a worker to gather something, play a card into your city, or call your workers home for the next season. Buildings can bring in matching critters for free.",
+  "traits": [
+    "worker placement",
+    "building up your own display",
+    "engine building",
+    "hand management",
+    "set collection",
+    "drafting from a shared display",
+    "contracts to fulfil",
+    "owning things others can use",
+    "solo play"
+  ],
+  "key_decision": "Do you play one more card, or start the next season and get your workers back?",
+  "tension": "Most places only hold one worker, and your city only has room for 15 cards.",
+  "interaction": 3,
+  "luck_vs_skill": 4,
+  "downtime": 3,
+  "ending": "Each player finishes in their own time, after their last actions in autumn. The game ends when everyone has finished.",
+  "scoring": "Points for the cards in your city, events, journeys and point tokens. The highest total wins.",
+  "confidence": "high",
+  "notes": "I read only the main game's rules in the big book, not the expansions. Some cards react when you play others, but I left out “setting off chain reactions” because it depends on which cards you get.",
+  "rulebook": "The Gilded Book, main game rules",
+  "approved": false
+}

@@ -1,0 +1,28 @@
+{
+  "id": 328871,
+  "name": "Terraforming Mars: Ares Expedition",
+  "turn": "Everyone secretly picks one of five phases, then all the picks are revealed. Everyone gets to do every phase that was picked, but you get a bonus for your own. You play project cards to earn more each round and make Mars liveable.",
+  "traits": [
+    "engine building",
+    "building up your own display",
+    "copying actions other players choose",
+    "choosing actions at the same time",
+    "cards with several uses",
+    "hand management",
+    "symbols that build combos",
+    "moving along tracks",
+    "different powers for each player",
+    "solo play"
+  ],
+  "key_decision": "Pick the phase you need most, or hope someone else picks it?",
+  "tension": "You can't pick the same phase twice in a row, and phases nobody picks don't happen.",
+  "interaction": 2,
+  "luck_vs_skill": 4,
+  "downtime": 1,
+  "ending": "When the oceans, temperature and oxygen have all reached their targets.",
+  "scoring": "Points for your part in changing Mars, your forests and your project cards. The highest total wins.",
+  "confidence": "high",
+  "notes": "Any card can be thrown away for money, which is why “cards with several uses” fits. Some cards react to others you play, but I left out “setting off chain reactions” because engine building covers it. Two players can also play as a team.",
+  "rulebook": "FryxGames and Stronghold Games (2021)",
+  "approved": false
+}

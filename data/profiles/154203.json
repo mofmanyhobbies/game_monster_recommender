@@ -1,0 +1,26 @@
+{
+  "id": 154203,
+  "name": "Imperial Settlers",
+  "turn": "You lead one of four peoples, each with their own cards. Taking turns, you build places, make deals, use what you've built or knock down a rival's building, until everyone has passed.",
+  "traits": [
+    "engine building",
+    "building up your own display",
+    "cards with several uses",
+    "different powers for each player",
+    "hand management",
+    "drafting from a shared display",
+    "direct attacks on other players",
+    "solo play"
+  ],
+  "key_decision": "Build this card, or use it another way?",
+  "tension": "Most of what you don't spend is lost at the end of the round.",
+  "interaction": 3,
+  "luck_vs_skill": 4,
+  "downtime": 3,
+  "ending": "After five rounds.",
+  "scoring": "Points earned as you go, plus one or two for each place you've built. The highest total wins.",
+  "confidence": "high",
+  "notes": "Each card can be built, or swapped for goods or a steady deal, depending on its type. BGG lists pick-and-pass drafting, but the rules have you choose from cards laid out on the table, so I left it out. Nothing from our own rulebook list fits.",
+  "rulebook": "Portal Games, English rules",
+  "approved": false
+}
