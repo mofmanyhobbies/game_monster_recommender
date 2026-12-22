@@ -65,6 +65,9 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 #common summary { cursor: pointer; font-weight: 500; padding: 6px 0; }
 .traits { align-items: baseline; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .traits li { background: var(--teal); color: var(--on-splash); border-radius: 999px; padding: 5px 12px; font-weight: 500; font-size: 14px; }
+#common h3 { margin: 16px 0 8px; font-size: 16px; }
+.standout li { background: none; border: 2px solid var(--teal); color: inherit; }
+.standout small { color: var(--soft); font-weight: 400; }
 .profile { border-top: 1px solid var(--line); padding: 8px 0; }
 .profile p { margin: 4px 0 0 !important; }
 .labels { color: var(--soft); font-size: 13px; }

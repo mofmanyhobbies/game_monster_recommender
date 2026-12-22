@@ -24,7 +24,7 @@ def show(engine, titles, count, expected=""):
     if not chosen:
         return
     result = engine.recommend(chosen, count=count)
-    heading = "In common" if result["shared"] else "Little in common, so a blend of"
+    heading = "In common" if result["shared"] else "Little in common, so anything shared, then a blend of"
     if len(chosen) == 1:
         heading = "Plays with"
     print(f"{heading}: {', '.join(result['common_ground'])}\n")

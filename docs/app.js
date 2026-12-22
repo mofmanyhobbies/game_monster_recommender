@@ -205,15 +205,28 @@
   }
 
   function showCommon(result) {
-    const traits = result.commonGround.slice(0, TRAITS_SHOWN);
+    const inAll = (trait) => chosen.every((g) => g.traits.has(trait));
+    const traits = result.commonGround.filter(inAll).slice(0, TRAITS_SHOWN);
+    const standout = result.commonGround.filter((t) => !inAll(t)).slice(0, TRAITS_SHOWN);
     const one = chosen.length === 1;
     const title = one ? `How ${chosen[0].name} plays` : "What your games have in common";
-    let text = `They all have ${GameEngine.joinWords(traits)}.`;
+    const they = chosen.length === 2 ? "Both" : "They all";
+    let text = `${they} have ${GameEngine.joinWords(traits)}.`;
     if (one) text = "We looked for games with as many of these as possible. Rarer ones count for more.";
-    else if (!result.shared) text = "These games don't have much in common, so we looked for games that blend the most distinctive parts of each.";
+    else if (!result.shared) {
+      text = traits.length ? `${they} have ${GameEngine.joinWords(traits)}, but not much else in common. So we also looked for the most distinctive parts of each.`
+        : "We couldn't find anything these games have in common, so we looked for games that blend the most distinctive parts of each.";
+    }
 
-    const parts = [make("h2", {}, title), make("p", {}, text), listOf("traits", traits.map((t) => traitItem(t)))];
-    if (traits.some((t) => glossary[t]?.[0])) {
+    const parts = [make("h2", {}, title), make("p", {}, text)];
+    if (traits.length) parts.push(listOf("traits", traits.map((t) => traitItem(t))));
+    if (standout.length) {
+      parts.push(make("h3", {}, "What makes each one stand out"), listOf("traits standout", standout.map((t) => {
+        const from = GameEngine.joinWords(chosen.filter((g) => g.traits.has(t)).map((g) => g.name));
+        return make("span", {}, traitItem(t), make("small", {}, ` ${from}`));
+      })));
+    }
+    if ([...traits, ...standout].some((t) => glossary[t]?.[0])) {
       parts.push(make("p", { className: "tip-hint" }, "New to board games? Press any underlined phrase to see what it means."));
     }
     parts.push(make("details", {}, make("summary", {}, one ? "Everything we know about how it plays" : "How each game plays"),
@@ -225,7 +238,7 @@
         return profile;
       })));
     $("common").replaceChildren(...parts);
-    $("common").hidden = !traits.length;
+    $("common").hidden = !traits.length && !standout.length;
   }
 
   function card({ game, matched, reason }, i) {

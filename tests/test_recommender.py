@@ -46,6 +46,14 @@ class EngineTests(unittest.TestCase):
         self.assertIn("puzzle (like B)", result["picks"][0]["reason"])
         self.assertIn("Doesn't share anything with B", result["picks"][1]["reason"])
 
+    def test_a_little_in_common_is_still_shown_first(self):
+        a = game("A", ["rare a", "rare b", "rare c", "rare d", "rare e", "drafting"])
+        b = game("B", ["rare f", "rare g", "rare h", "rare i", "rare j", "drafting"])
+        engine = self.engine(a, b, *[game(f"D{i}", ["drafting"]) for i in range(18)])
+        result = self.search(engine, "A", "B")
+        self.assertFalse(result["shared"])
+        self.assertEqual(result["common_ground"], ["drafting", "rare a", "rare b", "rare f", "rare g"])
+
     def test_rare_trait_beats_common_trait(self):
         common = [game(f"C{i}", ["common"]) for i in range(8)]
         engine = self.engine(game("A", ["common", "rare"]), game("Rare", ["rare"]), *common)

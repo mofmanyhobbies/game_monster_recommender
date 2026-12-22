@@ -146,7 +146,11 @@ class Recommender:
         return sorted(traits, key=lambda t: (-round(self.value(game, t), 9), t))
 
     def common_ground(self, chosen):
-        """Returns (are they truly shared?, the traits to show)."""
+        """Returns (do they share enough to build on?, the traits to show).
+
+        If they don't share enough, the list is whatever they do share, then
+        the most distinctive traits of each game.
+        """
         first = chosen[0]
         if len(chosen) == 1:
             return True, self.ranked_traits(first, first["traits"])
@@ -156,7 +160,7 @@ class Recommender:
         about_play = any(first["traits"][t] not in ("theme", "detail") for t in shared)
         if about_play and shared_value >= SHARED_ENOUGH * typical:
             return True, self.ranked_traits(first, shared)
-        blend = []
+        blend = self.ranked_traits(first, shared)
         for game in chosen:
             for trait in self.ranked_traits(game, game["traits"])[:2]:
                 if trait not in blend:

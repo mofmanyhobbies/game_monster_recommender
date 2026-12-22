@@ -65,7 +65,7 @@ const GameEngine = (() => {
       const typical = sum(chosen.flatMap((g) => [...g.traits.keys()].map((t) => value(g, t)))) / chosen.length;
       const aboutPlay = shared.some((t) => !["theme", "detail"].includes(first.traits.get(t)));
       if (aboutPlay && sharedValue >= S.SHARED_ENOUGH * typical) return [true, rankedTraits(first, shared)];
-      return [false, [...new Set(chosen.flatMap((g) => rankedTraits(g).slice(0, 2)))]];
+      return [false, [...new Set([...rankedTraits(first, shared), ...chosen.flatMap((g) => rankedTraits(g).slice(0, 2))])]];
     }
 
     /* For each chosen game, how much each of its traits matters. */
