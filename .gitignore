@@ -5,6 +5,7 @@
 
 # BGG downloads and cached responses
 data/raw/
+data/games.json
 
 # Copyrighted rulebooks
 rulebooks/
