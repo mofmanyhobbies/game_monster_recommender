@@ -1,0 +1,28 @@
+{
+  "id": 104162,
+  "name": "Descent: Journeys in the Dark (Second Edition)",
+  "turn": "One player is the overlord, who runs the monsters and plays nasty surprises. Everyone else is a hero. Each hero takes two actions, such as moving, attacking or searching, then the overlord moves and attacks with every monster.",
+  "traits": [
+    "powers that grow as you play",
+    "dungeon crawling",
+    "team play",
+    "dice",
+    "moving on a grid",
+    "line of sight",
+    "action points to spend",
+    "scenarios or a campaign",
+    "different powers for each player",
+    "direct attacks on other players"
+  ],
+  "key_decision": "Fight the monsters, or run for the goal?",
+  "tension": "It's often a race, because the overlord has a goal to reach too.",
+  "interaction": 5,
+  "luck_vs_skill": 3,
+  "downtime": 3,
+  "ending": "When the heroes or the overlord meet their goal for the quest. A campaign links several quests, and whoever wins the last one wins it all.",
+  "scoring": "There are no points. Either the heroes win together or the overlord wins alone.",
+  "confidence": "high",
+  "notes": "A real person runs the monsters, so “enemies run by the game” doesn't fit. Heroes and overlord both buy new abilities during a campaign, so “powers that grow as you play” does, although not in a one-off quest.",
+  "rulebook": "Fantasy Flight Games, English rules",
+  "approved": false
+}

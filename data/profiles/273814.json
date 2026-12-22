@@ -1,0 +1,29 @@
+{
+  "id": 273814,
+  "name": "Deliverance",
+  "turn": "You're angels fighting demons together. Each round brings new darkness cards, then angels and demons take turns to act, then you can level up. Each angel has two actions, for moving, fighting, praying or using a skill.",
+  "traits": [
+    "co-operative play",
+    "enemies run by the game",
+    "powers that grow as you play",
+    "action points to spend",
+    "moving on a grid",
+    "dice",
+    "different powers for each player",
+    "fighting",
+    "dungeon crawling",
+    "scenarios or a campaign",
+    "solo play"
+  ],
+  "key_decision": "Attack the demons, protect the people, or pray to clear the darkness?",
+  "tension": "The more people you leave unprotected, the more darkness cards you draw.",
+  "interaction": 4,
+  "luck_vs_skill": 3,
+  "downtime": 2,
+  "ending": "A battle is won when every demon is defeated, and lost if all the angels are. A one-off game is two battles, and there's a longer campaign.",
+  "scoring": "There are no points. You win or lose together.",
+  "confidence": "high",
+  "notes": "A die roll and set rules decide what demons do, so “enemies run by the game” fits. Angels level up during a game, so “powers that grow as you play” does too. I read the main rulebook, not the separate campaign book.",
+  "rulebook": "Lowen Games (2022)",
+  "approved": false
+}

@@ -1,0 +1,28 @@
+{
+  "id": 124708,
+  "name": "Mice and Mystics",
+  "turn": "You're heroes who've been turned into mice. On your turn you roll to see how far you can move, and you can fight, search, explore or recover. Rats, roaches and spiders take their own turns, and the story is read aloud as you go.",
+  "traits": [
+    "co-operative play",
+    "enemies run by the game",
+    "powers that grow as you play",
+    "dungeon crawling",
+    "storytelling",
+    "dice",
+    "different powers for each player",
+    "scenarios or a campaign",
+    "fighting",
+    "exploration"
+  ],
+  "key_decision": "Spend your cheese on an ability now, or save up for a new one?",
+  "tension": "Enemies collect cheese too, and when their wheel fills up, time moves on and more of them may arrive.",
+  "interaction": 4,
+  "luck_vs_skill": 2,
+  "downtime": 2,
+  "ending": "When you finish the chapter's goal, or when time runs out or every mouse is captured.",
+  "scoring": "There are no points. You win or lose each chapter together.",
+  "confidence": "high",
+  "notes": "The enemies move and attack by set rules, so “enemies run by the game” fits. Mice can swap six cheese for a new ability during play, so “powers that grow as you play” fits too.",
+  "rulebook": "Plaid Hat Games, English rules",
+  "approved": false
+}

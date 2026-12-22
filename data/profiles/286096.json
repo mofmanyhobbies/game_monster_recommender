@@ -1,0 +1,28 @@
+{
+  "id": 286096,
+  "name": "Tapestry",
+  "turn": "You either pay to move up one of four tracks (exploring, science, technology or war) and do what the new space says, or collect income and start a new era. Moving up earns buildings, which you fit onto your own city board.",
+  "traits": [
+    "upgrades to unlock",
+    "moving along tracks",
+    "filling your own board",
+    "fitting pieces onto a grid",
+    "building up your own display",
+    "engine building",
+    "different powers for each player",
+    "area control",
+    "dice",
+    "solo play"
+  ],
+  "key_decision": "Push on up a track now, or take income and start your next era?",
+  "tension": "The first player to reach each new part of a track gets a special building, so racing ahead pays off.",
+  "interaction": 2,
+  "luck_vs_skill": 3,
+  "downtime": 3,
+  "ending": "Each player finishes after their fifth income turn, so some people can finish well before others.",
+  "scoring": "Points come mostly from income turns, for your city, technology and land. The highest total wins.",
+  "confidence": "high",
+  "notes": "You fill a city board with buildings, so “filling your own board” fits. They can go in any open space and gaps don't cost you points. One reward can lead to another, but I left out “setting off chain reactions”, in line with what you said about Everdell and the others.",
+  "rulebook": "Stonemaier Games, 2022 printing",
+  "approved": false
+}

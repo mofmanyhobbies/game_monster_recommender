@@ -1,0 +1,28 @@
+{
+  "id": 195421,
+  "name": "Near and Far",
+  "turn": "In town, you visit buildings to hire adventurers and collect supplies. Out on the map, you travel, fight threats, set up camps and take on quests. Another player reads you a short story, you choose what to do, then roll a die to see if it works.",
+  "traits": [
+    "story choices",
+    "storytelling",
+    "worker placement",
+    "contracts to fulfil",
+    "dice",
+    "drafting from a shared display",
+    "pick-and-pass drafting",
+    "route building",
+    "scenarios or a campaign",
+    "exploration"
+  ],
+  "key_decision": "Get better prepared in town, or set off before someone else takes the best spots?",
+  "tension": "Your party's hearts run down as you travel, so you can only go so far before heading back.",
+  "interaction": 3,
+  "luck_vs_skill": 3,
+  "downtime": 3,
+  "ending": "When someone places their 14th camp. The round is then finished so everyone gets the same number of turns.",
+  "scoring": "Points for camps, trade routes, artifacts, defeated threats, reputation and leftover treasure. The highest total wins.",
+  "confidence": "high",
+  "notes": "Each artifact card left in your hand costs one point, but you can throw them away for free when you draw them, so I left out “leftover cards cost you points”. Characters only learn new talents in the longer story modes, so I left out “powers that grow as you play” too.",
+  "rulebook": "Red Raven Games, English rules",
+  "approved": false
+}

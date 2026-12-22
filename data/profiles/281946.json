@@ -1,0 +1,29 @@
+{
+  "id": 281946,
+  "name": "Aftermath",
+  "turn": "You're small animals exploring a world without people, using a book of maps and stories. On your turn you draw up to five cards, then play them to move, search, fight, talk or help with a group task. Drawing cards can also bring enemies closer to acting.",
+  "traits": [
+    "co-operative play",
+    "enemies run by the game",
+    "storytelling",
+    "story choices",
+    "hand management",
+    "testing your skills or stats",
+    "dice",
+    "different powers for each player",
+    "scenarios or a campaign",
+    "exploration",
+    "solo play"
+  ],
+  "key_decision": "Spend your best cards now, or save them for defending yourself?",
+  "tension": "Time spent on a mission puts your colony back home at more risk.",
+  "interaction": 4,
+  "luck_vs_skill": 3,
+  "downtime": 2,
+  "ending": "A mission ends when you finish its main goal, or fails if everyone is defeated at once. The campaign runs over many missions.",
+  "scoring": "There are no points. You win the campaign together by completing four characters' personal goals, and lose if the colony collapses.",
+  "confidence": "medium",
+  "notes": "Enemies move and attack by set rules, so “enemies run by the game” fits. The personal goals are open for all to see, so they aren't secret. I couldn't tell from the rules how much characters improve, so I left out “powers that grow as you play”.",
+  "rulebook": "Plaid Hat Games, English rules",
+  "approved": false
+}

@@ -1,0 +1,33 @@
+{
+  "id": 291457,
+  "name": "Gloomhaven: Jaws of the Lion",
+  "turn": "Everyone secretly picks two cards, then reveals them together. You use the top half of one and the bottom half of the other to move, fight or help. The monsters follow cards of their own. The first five scenarios teach you the rules as you go.",
+  "traits": [
+    "co-operative play",
+    "enemies run by the game",
+    "powers that grow as you play",
+    "a secret goal of your own",
+    "playing actions and taking them back",
+    "cards with several uses",
+    "hand management",
+    "choosing actions at the same time",
+    "building a deck before you play",
+    "limits on what you can say",
+    "moving on a grid",
+    "dungeon crawling",
+    "scenarios or a campaign",
+    "different powers for each player",
+    "solo play"
+  ],
+  "key_decision": "Which two cards work best together, and which can you afford to lose?",
+  "tension": "Your cards are also your stamina. Each rest costs you one, and if you run out, you're out of the scenario.",
+  "interaction": 4,
+  "luck_vs_skill": 4,
+  "downtime": 3,
+  "ending": "A scenario ends when the group meets its goal or everyone is exhausted. The full story runs over many scenarios.",
+  "scoring": "There are no points. You win or lose each scenario together, and earn gold, experience and new abilities for later ones.",
+  "confidence": "high",
+  "notes": "It gets the same rulebook tags as Gloomhaven. The secret goals start from the fourth scenario and give a small personal bonus. I read the Learn to Play guide, not the separate glossary.",
+  "rulebook": "Cephalofair Games, Learn to Play guide",
+  "approved": false
+}

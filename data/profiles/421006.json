@@ -1,0 +1,26 @@
+{
+  "id": 421006,
+  "name": "The Lord of the Rings: Duel for Middle-earth",
+  "turn": "You take one uncovered card from a layout, then play it or throw it away for coins. Or you can claim a landmark and build a fortress there. Cards give you skills, move the Ring chase along, win over peoples or send armies onto the map.",
+  "traits": [
+    "drafting from a shared display",
+    "area control",
+    "symbols that build combos",
+    "sudden wins or losses",
+    "set collection",
+    "building up your own display",
+    "a race to finish first",
+    "direct attacks on other players"
+  ],
+  "key_decision": "Take the card you want, or stop your rival getting the next one?",
+  "tension": "There are three ways to win on the spot, and you have to watch them all.",
+  "interaction": 4,
+  "luck_vs_skill": 4,
+  "downtime": 1,
+  "ending": "After three chapters, or at once if someone finishes the Ring chase, wins over six peoples or has a presence in all seven regions.",
+  "scoring": "There are no points. If nobody has won early, whoever is present in the most regions wins.",
+  "confidence": "high",
+  "notes": "For two players only. It's a close cousin of 7 Wonders Duel, with a map in place of points. Nothing from our own rulebook list fits.",
+  "rulebook": "Repos Production, English rules (2024)",
+  "approved": false
+}

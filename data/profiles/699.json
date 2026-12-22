@@ -1,0 +1,28 @@
+{
+  "id": 699,
+  "name": "HeroQuest",
+  "turn": "One player is the evil sorcerer Zargon, who knows the map and runs the monsters. Everyone else is a hero. On your turn you roll two dice to move and take one action: attack, cast a spell, search or disarm a trap.",
+  "traits": [
+    "powers that grow as you play",
+    "dungeon crawling",
+    "co-operative play",
+    "dice",
+    "roll-and-move",
+    "moving on a grid",
+    "line of sight",
+    "scenarios or a campaign",
+    "different powers for each player",
+    "exploration"
+  ],
+  "key_decision": "Search the room for treasure, or keep moving in case a trap or monster turns up?",
+  "tension": "You only see what's in a room when you open the door, and treasure hunting can go badly wrong.",
+  "interaction": 4,
+  "luck_vs_skill": 2,
+  "downtime": 2,
+  "ending": "When the heroes meet the goal and get back to the stairs, or when they all die. There are 14 quests.",
+  "scoring": "There are no points. The heroes win or lose each quest together.",
+  "confidence": "high",
+  "notes": "A real person runs the monsters, so “enemies run by the game” doesn't fit. Heroes keep their gold and treasure and buy better gear between quests, so I added “powers that grow as you play”, but there are no levels or new skills. Do you agree?",
+  "rulebook": "Avalon Hill, 2021 edition",
+  "approved": false
+}
