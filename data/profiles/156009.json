@@ -1,0 +1,25 @@
+{
+  "id": 156009,
+  "name": "Port Royal",
+  "turn": "You turn over cards one at a time to build a row of ships and people, stopping when you like. If two ships of the same colour appear, you lose your turn. If you stop in time, you take a ship for coins or hire a person. Everyone else can then pay you a coin to take a card too.",
+  "traits": [
+    "push-your-luck",
+    "stop or risk it all",
+    "a repeat ends your run",
+    "drafting from a shared display",
+    "building up your own display",
+    "engine building",
+    "contracts to fulfil"
+  ],
+  "key_decision": "Turn over another card for more choice, or stop before a colour repeats?",
+  "tension": "More ship colours let you take more cards, but each one makes a repeat more likely.",
+  "interaction": 3,
+  "luck_vs_skill": 3,
+  "downtime": 2,
+  "ending": "When someone has 12 points, everyone finishes the same number of turns.",
+  "scoring": "People you've hired and expeditions you've completed are worth points. The highest total wins.",
+  "confidence": "high",
+  "notes": "People with swords can turn some ships away, so a repeat isn't always the end. Other players still get to act on your turn, which cuts down the waiting.",
+  "rulebook": "Pegasus Spiele, English rules (2014)",
+  "approved": false
+}

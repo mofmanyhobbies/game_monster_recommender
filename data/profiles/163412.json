@@ -1,0 +1,24 @@
+{
+  "id": 163412,
+  "name": "Patchwork",
+  "turn": "You either buy one of the next three patches and fit it onto your quilt, or move ahead to collect buttons, which are the money. Everything uses up time, and whoever is furthest behind on the time track goes next.",
+  "traits": [
+    "filling your own board",
+    "losing points for gaps",
+    "fitting pieces onto a grid",
+    "drafting from a shared display",
+    "time as something you spend",
+    "tile laying"
+  ],
+  "key_decision": "Which patch fits best for its price in both buttons and time?",
+  "tension": "Cheap patches can be slow or awkward shapes, and spending too much time gives the other player several turns in a row.",
+  "interaction": 2,
+  "luck_vs_skill": 4,
+  "downtime": 1,
+  "ending": "When both players reach the end of the time track.",
+  "scoring": "Buttons left over, plus a bonus for filling a 7 by 7 square, minus two for each empty space.",
+  "confidence": "high",
+  "notes": "For two players only.",
+  "rulebook": "Lookout Games, English rules (2014)",
+  "approved": false
+}

@@ -42,7 +42,7 @@ def read_new_traits(path=NEW_TRAITS):
 
 def load_profiles(folder=PROFILES):
     found = [json.loads(path.read_text(encoding="utf-8")) for path in folder.glob("*.json")]
-    return sorted(found, key=lambda p: p["name"])
+    return sorted(found, key=lambda p: (p["approved"], p["name"]))  # ones to check come first
 
 
 def chips(traits, css=""):

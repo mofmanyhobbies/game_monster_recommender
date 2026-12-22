@@ -1,0 +1,22 @@
+{
+  "id": 406854,
+  "name": "Odin",
+  "turn": "You play cards that beat the ones on the table, using either the same number of cards or one more. A group must share a number or a colour, and its digits make one big number. You then pick up one of the cards you beat. You can also pass.",
+  "traits": [
+    "emptying your hand first",
+    "beating the last cards played",
+    "leftover cards cost you points",
+    "hand management"
+  ],
+  "key_decision": "Which group do you play now, and which card do you pick up to build a better one?",
+  "tension": "You have to take a card back each time, so every play needs to leave your hand in better shape.",
+  "interaction": 3,
+  "luck_vs_skill": 3,
+  "downtime": 2,
+  "ending": "When someone reaches the agreed total, usually 15 penalty points. The lowest total wins.",
+  "scoring": "One penalty point for each card left in your hand.",
+  "confidence": "high",
+  "notes": "Passing only skips that turn, so you can come back in. That's why it doesn't have the dropping out trait.",
+  "rulebook": "Helvetiq, English edition",
+  "approved": false
+}

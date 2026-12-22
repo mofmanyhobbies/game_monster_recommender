@@ -1,0 +1,24 @@
+{
+  "id": 244521,
+  "name": "Quacks",
+  "turn": "Everyone draws ingredients from their own bag at the same time and adds them to a pot. You can stop whenever you like, but too many white ones make the pot explode. You then score points and buy better ingredients for next time.",
+  "traits": [
+    "push-your-luck",
+    "stop or risk it all",
+    "keeping track of what's left",
+    "deck or bag building",
+    "choosing actions at the same time",
+    "help for players who are behind"
+  ],
+  "key_decision": "Draw one more ingredient, or stop before the pot explodes?",
+  "tension": "You know roughly what's left in your bag, so each draw is a gamble you can weigh up.",
+  "interaction": 1,
+  "luck_vs_skill": 2,
+  "downtime": 1,
+  "ending": "After nine rounds.",
+  "scoring": "The further you fill your pot, the more points and coins you get. The highest total wins.",
+  "confidence": "high",
+  "notes": "An explosion doesn't cost you everything: you choose either points or coins instead of both, and miss the bonus die. The ingredients' powers change from game to game.",
+  "rulebook": "Schmidt Spiele, English rules (2024)",
+  "approved": false
+}

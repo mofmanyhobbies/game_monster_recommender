@@ -1,0 +1,22 @@
+{
+  "id": 266083,
+  "name": "L.L.A.M.A.",
+  "turn": "You play a card that matches the top of the pile or is one higher, draw a card instead, or quit the round. Llamas go on top of 6s, and then the numbers start again from 1.",
+  "traits": [
+    "emptying your hand first",
+    "leftover cards cost you points",
+    "dropping out of the round early",
+    "hand management"
+  ],
+  "key_decision": "Draw and hope for a better card, or quit before your hand gets worse?",
+  "tension": "Drawing might save you, but it uses your turn and adds a card you may be stuck with.",
+  "interaction": 2,
+  "luck_vs_skill": 2,
+  "downtime": 2,
+  "ending": "After the round in which someone reaches 40 penalty points. The lowest total wins.",
+  "scoring": "Each different number left in your hand counts once, and llamas cost 10. If you empty your hand, you can give back a token worth 1 or 10.",
+  "confidence": "high",
+  "notes": "BGG also says push-your-luck. I left it out because you don't lose anything you've already gained, though deciding when to quit feels a little like it.",
+  "rulebook": "AMIGO, version 1.1 (2019)",
+  "approved": false
+}

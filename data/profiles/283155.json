@@ -1,0 +1,24 @@
+{
+  "id": 283155,
+  "name": "Calico",
+  "turn": "You place one of your two tiles on your own quilt board, then pick a new one from the three on show. You're trying to group colours to earn buttons, group patterns to attract cats, and surround your goal tiles with the right mix.",
+  "traits": [
+    "filling your own board",
+    "tile laying",
+    "drafting from a shared display",
+    "building patterns",
+    "puzzly choices",
+    "solo play"
+  ],
+  "key_decision": "Does this tile help a colour group, a pattern group or a goal, and which can you afford to give up?",
+  "tension": "Every space matters for several goals at once, and you're rarely able to satisfy them all.",
+  "interaction": 1,
+  "luck_vs_skill": 4,
+  "downtime": 2,
+  "ending": "When everyone has filled their board, after 22 turns each.",
+  "scoring": "Points for completed goals, cats and buttons. The highest total wins.",
+  "confidence": "high",
+  "notes": "Your goals are on show, so they aren't secret. There are no limits on where a tile can go, and no empty spaces at the end, so it has only one of the new traits.",
+  "rulebook": "Flatout Games and AEG",
+  "approved": false
+}

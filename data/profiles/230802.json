@@ -1,0 +1,24 @@
+{
+  "id": 230802,
+  "name": "Azul",
+  "turn": "You take all the tiles of one colour from a display or from the middle, and add them to a single row on your board. Full rows move one tile onto your wall and score at the end of the round. Tiles you can't fit cost you points.",
+  "traits": [
+    "filling your own board",
+    "strict rules on where pieces go",
+    "drafting from a shared display",
+    "tile laying",
+    "building patterns",
+    "set collection"
+  ],
+  "key_decision": "Which colour can you take without ending up with too many, and what does that leave for the others?",
+  "tension": "You have to take every tile of the colour you choose, so late in the round you can be forced into a pile you don't want.",
+  "interaction": 3,
+  "luck_vs_skill": 4,
+  "downtime": 2,
+  "ending": "After the round in which someone completes a row across their wall.",
+  "scoring": "Tiles score more when they join others, with bonuses for full rows, columns and colours. The highest total wins.",
+  "confidence": "high",
+  "notes": "You lose points for tiles you can't use, not for empty spaces, so I left out the gaps trait.",
+  "rulebook": "Next Move Games (2018)",
+  "approved": false
+}
