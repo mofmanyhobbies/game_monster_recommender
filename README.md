@@ -65,6 +65,12 @@ Two labels with exactly the same phrase count as one trait, so only do that if t
 
 BGG has no label for some things, such as engine building. `data/own/extra_tags.csv` lists games we've tagged ourselves. In the "Use" column, `yes` switches a tag on, `no` leaves it off, and `check` means it's a suggestion waiting for a decision (also off). A new tag also needs a row in the phrase book, with the BGG label left blank. After any change, run `python scripts/build_site.py`.
 
+## Rulebook profiles
+
+Each file in `data/profiles/` describes how one game plays, written in our own words from its rulebook. The rulebooks stay in `rulebooks/`, named by BGG number, and never go into git. Profiles can only use traits from the phrase book or from `data/own/rulebook_traits.csv`, which lists the extra ones we've approved.
+
+To read the profiles side by side, run `python scripts/show_profiles.py` and open `profile-review.html`. The website doesn't use the profiles yet.
+
 ## Checking the recommendations
 
 | Command | What it does |

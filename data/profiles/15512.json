@@ -1,0 +1,24 @@
+{
+  "id": 15512,
+  "name": "Diamant",
+  "turn": "Everyone explores a cave together, one card at a time. Treasure is shared between the players still inside. Before each new card, everyone secretly chooses to carry on or go home, then all reveal at once. If the same trap turns up twice, anyone still inside loses what they found that round.",
+  "traits": [
+    "push-your-luck",
+    "stop or risk it all",
+    "a repeat ends your run",
+    "dropping out of the round early",
+    "keeping track of what's left",
+    "choosing actions at the same time"
+  ],
+  "key_decision": "Carry on for a bigger share, or go home with what you have?",
+  "tension": "The more people leave, the more treasure each remaining player gets, but the traps already showing make every card riskier.",
+  "interaction": 3,
+  "luck_vs_skill": 2,
+  "downtime": 1,
+  "ending": "After five trips into the cave.",
+  "scoring": "Add up the gems you got home safely. The highest total wins.",
+  "confidence": "high",
+  "notes": "Leaving also gets you a share of gems left on the path. An optional extra adds relics, which only someone leaving alone can take. BGG also lists bluffing, but nothing in these rules is about it, so I left it out.",
+  "rulebook": "IELLO English edition (2016)",
+  "approved": false
+}

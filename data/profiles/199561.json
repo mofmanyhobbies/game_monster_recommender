@@ -1,0 +1,26 @@
+{
+  "id": 199561,
+  "name": "Sagrada",
+  "turn": "Each round a handful of coloured dice is rolled for everyone to share. You take turns choosing one die and placing it in your stained-glass window, following the colour and number limits on its spaces. The order then reverses for a second pick. You can also spend tokens on tools that bend the rules.",
+  "traits": [
+    "drafting dice",
+    "drafting from a shared display",
+    "filling your own board",
+    "strict rules on where pieces go",
+    "building patterns",
+    "losing points for gaps",
+    "a secret goal of your own",
+    "solo play"
+  ],
+  "key_decision": "Which die do you take, and where can it go without blocking a space you'll need later?",
+  "tension": "Dice of the same colour or number can't sit side by side, so good spaces run out as your window fills.",
+  "interaction": 2,
+  "luck_vs_skill": 3,
+  "downtime": 3,
+  "ending": "After 10 rounds.",
+  "scoring": "Points for three shared goals, your secret colour goal and unspent tokens, minus one for each empty space.",
+  "confidence": "high",
+  "notes": "The solo game changes the scoring: you try to beat a target set by the dice you didn't take.",
+  "rulebook": "Floodgate Games, v1.2",
+  "approved": false
+}

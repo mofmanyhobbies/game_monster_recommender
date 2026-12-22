@@ -1,0 +1,24 @@
+{
+  "id": 420087,
+  "name": "Flip 7",
+  "turn": "On your turn you decide whether to take another card or stop. Each number card adds to your row, but drawing a number you already have knocks you out of the round with nothing. Special cards can help you, or be aimed at someone else to freeze them or make them take three cards.",
+  "traits": [
+    "push-your-luck",
+    "stop or risk it all",
+    "a repeat ends your run",
+    "dropping out of the round early",
+    "keeping track of what's left",
+    "direct attacks on other players"
+  ],
+  "key_decision": "Take one more card, or stop and keep your points?",
+  "tension": "High numbers score the most, but there are more of them in the deck, so they're also the likeliest to repeat.",
+  "interaction": 2,
+  "luck_vs_skill": 2,
+  "downtime": 2,
+  "ending": "After the round in which someone reaches 200 points. The highest total wins.",
+  "scoring": "Add up your number cards and any bonus cards, with 15 extra for getting seven different numbers.",
+  "confidence": "high",
+  "notes": "One line says the first to 200 wins, but the fuller end-of-game rule says the highest total at the end of that round wins. I used the fuller rule. The rules give 3 or more players, with a short suggestion for one or two.",
+  "rulebook": "The Op, ruleset 3.1 (2025)",
+  "approved": false
+}

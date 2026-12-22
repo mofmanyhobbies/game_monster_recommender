@@ -1,0 +1,22 @@
+{
+  "id": 394889,
+  "name": "Cabanga!",
+  "turn": "You play one card next to a row of its colour, on either of two piles. If that leaves a gap between the two numbers, the other players can shout \"Cabanga!\" and throw in cards that fit the gap. You draw a penalty card for each one.",
+  "traits": [
+    "emptying your hand first",
+    "leftover cards cost you points",
+    "hand management",
+    "direct attacks on other players"
+  ],
+  "key_decision": "Which card, on which pile, leaves the smallest gap for others to use?",
+  "tension": "Even your last card isn't safe, because other players can still throw cards at you. Everyone has to watch every turn.",
+  "interaction": 4,
+  "luck_vs_skill": 2,
+  "downtime": 1,
+  "ending": "After the round in which someone reaches 18 penalty points. The lowest total wins.",
+  "scoring": "Each card left in your hand costs one to three penalty points.",
+  "confidence": "high",
+  "notes": "Playing the same colour as the person before you also costs a card. Throwing cards has to be done before the next player's turn, but it isn't really a speed game, so I left out the real-time tags.",
+  "rulebook": "AMIGO, version 1.0 (2023)",
+  "approved": false
+}

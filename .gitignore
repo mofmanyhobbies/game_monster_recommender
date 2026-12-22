@@ -35,3 +35,4 @@ assets/
 # Made by scripts, for checking only
 tests/engine_expected.js
 phrase-book.html
+profile-review.html

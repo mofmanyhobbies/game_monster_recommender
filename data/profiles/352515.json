@@ -1,0 +1,25 @@
+{
+  "id": 352515,
+  "name": "Trio",
+  "turn": "You try to reveal three matching numbers. For each card, you either turn one over in the middle or ask any player, including yourself, to show their lowest or highest card. As soon as two numbers differ, everything goes back and your turn ends.",
+  "traits": [
+    "memory",
+    "deduction",
+    "questions and answers",
+    "matching things up",
+    "set collection",
+    "sudden wins or losses",
+    "team play"
+  ],
+  "key_decision": "Whose lowest or highest card is most likely to match what you've already seen?",
+  "tension": "Every failed try shows everyone useful information, so your mistake can hand the next player a set.",
+  "interaction": 4,
+  "luck_vs_skill": 3,
+  "downtime": 2,
+  "ending": "As soon as someone has three sets, or the set of 7s. A harder version needs only two sets, but they must be linked.",
+  "scoring": "No points. You're collecting sets of three.",
+  "confidence": "high",
+  "notes": "None of the 12 new traits fit. Team play is an option for 4 or 6 players only. I added deduction, which BGG doesn't list, because hands are sorted and that lets you work out what people hold.",
+  "rulebook": "Cocktail Games, July 2022",
+  "approved": false
+}
