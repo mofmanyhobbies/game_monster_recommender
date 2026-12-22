@@ -206,11 +206,11 @@ def load_bgg(path=BGG_FILE, phrases=None, extra_tags=None):
 def load_own(path=OWN_FILE):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     names = data["traits"]
-    return add_profiles([
+    return add_main_features(add_profiles([
         common_format(record, record["bgg_id"],
                       {names[t]["label"]: names[t]["kind"] for t in record["traits"]})
         for record in data["games"]
-    ])
+    ]))
 
 
 def common_format(record, game_id, traits, series=()):
