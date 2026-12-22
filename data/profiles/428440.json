@@ -23,5 +23,5 @@
   "confidence": "high",
   "notes": "Finishing one tile can finish others, so I added “setting off chain reactions”. New tiles only have to touch one you already have, so I left out “strict rules on where pieces go”. Empty spaces don't cost you points.",
   "rulebook": "Bad Comet, version 1.0",
-  "approved": false
+  "approved": true
 }

@@ -21,5 +21,5 @@
   "confidence": "high",
   "notes": "Only certain colours can be stacked, but any token can go on an empty space, so I left out “strict rules on where pieces go”. The spirit cards that give different powers are optional.",
   "rulebook": "Libellud, English rules (2024)",
-  "approved": false
+  "approved": true
 }

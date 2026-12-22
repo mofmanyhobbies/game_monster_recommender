@@ -51,7 +51,7 @@
 193738,Great Western Trail,deck or bag building; choosing actions around a wheel; hand management; set collection,yes,general knowledge
 28720,Brass: Lancashire,route building; hand management; buying and selling at a market; owning things others can use,yes,general knowledge
 246900,Eclipse: Second Dawn for the Galaxy,exploring and conquering; territory building; upgrades to unlock; dice,yes,general knowledge
-173346,7 Wonders Duel,drafting from a shared display; building up your own display; set collection; symbols that build combos,yes,general knowledge
+173346,7 Wonders Duel,drafting from a shared display; building up your own display; set collection; symbols that build combos,yes,rulebook
 167355,Nemesis,partly co-operative play; a hidden traitor; horror; different powers for each player,yes,general knowledge
 177736,A Feast for Odin,worker placement; fitting pieces onto a grid; engine building,yes,general knowledge
 169786,Scythe,area control; engine building; different powers for each player; territory building,yes,general knowledge
@@ -74,10 +74,10 @@
 390092,Ticket to Ride Legacy: Legends of the West,route building; legacy; set collection; contracts to fulfil,yes,general knowledge
 521,Crokinole,flicking pieces; dexterity,yes,general knowledge
 183394,Viticulture Essential Edition,worker placement; contracts to fulfil; hand management; engine building,yes,general knowledge
-199792,Everdell,worker placement; building up your own display; engine building; set collection,yes,general knowledge
+199792,Everdell,worker placement; building up your own display; engine building; set collection,yes,rulebook
 324856,The Crew: Mission Deep Sea,co-operative play; trick taking; limits on what you can say; scenarios or a campaign,yes,general knowledge
 366013,Heat: Pedal to the Metal,racing theme; hand management; deck or bag building; push-your-luck,yes,general knowledge
-414317,Harmonies,building patterns; drafting from a shared display; tile laying; puzzly choices,yes,general knowledge
+414317,Harmonies,building patterns; filling your own board; drafting from a shared display; tile laying,yes,rulebook
 285774,Marvel Champions: The Card Game,co-operative play; building a deck before you play; different powers for each player; hand management,yes,general knowledge
 247763,Underwater Cities,worker placement; hand management; engine building; route building,yes,general knowledge
 175914,Food Chain Magnate,economic strategy; buying and selling at a market; upgrades to unlock; choosing actions at the same time,yes,general knowledge
@@ -173,7 +173,7 @@
 43015,Hansa Teutonica,route building; direct attacks on other players; upgrades to unlock; action points to spend,yes,general knowledge
 36218,Dominion,deck or bag building; engine building; hand management,yes,general knowledge
 172386,Mombasa,choosing actions at the same time; buying shares; area control; hand management,yes,general knowledge
-391163,Forest Shuffle,cards with several uses; building up your own display; set collection; drafting from a shared display,yes,general knowledge
+391163,Forest Shuffle,cards with several uses; building up your own display; set collection; drafting from a shared display,yes,rulebook
 102680,Trajan,moving pieces mancala-style; set collection,yes,general knowledge
 400602,Civolution,dice; upgrades to unlock; civilisation building,no,"general knowledge, unsure"
 218417,Aeon's End: War Eternal,co-operative play; deck or bag building; different powers for each player,yes,general knowledge
@@ -221,7 +221,7 @@
 364011,Great Western Trail: Argentina,deck or bag building; choosing actions around a wheel; hand management; set collection,yes,general knowledge
 332686,John Company: Second Edition,negotiation; bribing other players; push-your-luck; voting,yes,general knowledge
 148949,Istanbul,moving pieces mancala-style; moving on a grid; contracts to fulfil; buying and selling at a market,yes,general knowledge
-328871,Terraforming Mars: Ares Expedition,engine building; building up your own display; choosing actions at the same time; copying actions other players choose,yes,general knowledge
+328871,Terraforming Mars: Ares Expedition,engine building; building up your own display; choosing actions at the same time; copying actions other players choose,yes,rulebook
 294484,Unmatched: Cobble & Fog,battles settled by playing cards; different powers for each player; hand management,yes,general knowledge
 296151,Viscounts of the West Kingdom,choosing actions around a wheel; deck or bag building; area control; set collection,yes,general knowledge
 82222,Xia: Legends of a Drift System,exploration; picking up and delivering; buying and selling at a market; different powers for each player,yes,general knowledge
@@ -282,7 +282,7 @@
 143693,Glass Road,choosing actions at the same time; copying actions other players choose; resources that build up over time; tile laying,yes,general knowledge
 301880,Raiders of Scythia,worker placement; contracts to fulfil; workers with different abilities; dice,yes,general knowledge
 163967,Tiny Epic Galaxies,re-rolling and keeping dice; dice; copying actions other players choose; engine building,yes,general knowledge
-154203,Imperial Settlers,building up your own display; engine building; cards with several uses; different powers for each player,yes,general knowledge
+154203,Imperial Settlers,building up your own display; engine building; cards with several uses; different powers for each player,yes,rulebook
 334986,Daybreak,co-operative play; symbols that build combos; building up your own display; nature theme,yes,general knowledge
 318084,Furnace,engine building; auctions; bidding by placing markers on fixed spots,yes,general knowledge
 181279,Fury of Dracula (Third/Fourth Edition),hidden movement; deduction; different powers for each player; battles settled by playing cards,yes,general knowledge
@@ -335,7 +335,7 @@
 242705,Aeon Trespass: Odyssey,co-operative play; scenarios or a campaign; fighting; exploration,no,"general knowledge, unsure"
 124708,Mice and Mystics,co-operative play; dungeon crawling; storytelling; scenarios or a campaign,yes,general knowledge
 216600,Fantastic Factories,dice used as workers; engine building; building up your own display; dice,yes,general knowledge
-283393,Aquatica,building up your own display; engine building; playing actions and taking them back; symbols that build combos,yes,general knowledge
+283393,Aquatica,building up your own display; engine building; playing actions and taking them back; setting off chain reactions,yes,rulebook
 40765,Clash of Cultures,civilisation building; territory building; upgrades to unlock; exploring and conquering,yes,general knowledge
 63628,The Manhattan Project,worker placement; engine building; playing actions and taking them back,yes,general knowledge
 478,Citadels,choosing actions from a shared pool; bluffing; deduction; different powers for each player,yes,general knowledge
@@ -422,3 +422,6 @@
 281549,Beast,hidden movement; deduction; pick-and-pass drafting; different powers for each player,no,"general knowledge, unsure"
 68425,Eminent Domain,deck or bag building; copying actions other players choose; civilisation building,yes,general knowledge
 338760,Imperial Steam,route building; buying and selling at a market; contracts to fulfil; economic strategy,yes,general knowledge
+428440,Shallow Sea,building patterns; tile laying; filling your own board; setting off chain reactions,yes,rulebook
+421606,Knitting Circle,building patterns; choosing actions around a wheel; drafting from a shared display; strict rules on where pieces go,yes,rulebook
+351476,My City: Roll & Build,roll-and-write; fitting pieces onto a grid; filling your own board; losing points for gaps,yes,rulebook
