@@ -59,7 +59,7 @@ To test the script without contacting BGG, run `python -m unittest discover test
 | `style` | What sort of game it is | Medium |
 | `detail` | A small rule, such as turn order | Weakest |
 
-Two labels with exactly the same phrase count as one trait, so only do that if they mean the same thing. Leave the phrase blank to ignore a label. BGG's own data file is never changed. The tests check for clashes and missing labels.
+Two labels with exactly the same phrase count as one trait, so only do that if they mean the same thing. Leave the phrase blank to ignore a label. BGG's own data file is never changed. The tests check for clashes and missing labels. For a readable version with example games, run `python scripts/show_phrases.py` and open `phrase-book.html`.
 
 ## Checking the recommendations
 

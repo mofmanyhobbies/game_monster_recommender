@@ -32,5 +32,6 @@ CLAUDE.md
 # Artwork in progress (finished artwork for the site goes in docs/)
 assets/
 
-# Made by scripts/build_site.py for checking only
+# Made by scripts, for checking only
 tests/engine_expected.js
+phrase-book.html
