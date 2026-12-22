@@ -146,7 +146,7 @@ class DataTests(unittest.TestCase):
         record = {"id": 7, "name": "X", "year": 2020, "min_players": 1, "max_players": 2,
                   "best_players": [], "playing_time": 30, "weight": 2.0, "rank": 1, "rating": 8.0,
                   "bayes_rating": 7.0, "mechanics": ["Dice Rolling"], "categories": ["Animals"],
-                  "designers": [], "families": [], **details}
+                  "designers": [], "families": [], "groups": [], **details}
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "games.json"
             path.write_text(json.dumps({"games": [record]}))
@@ -184,6 +184,13 @@ class DataTests(unittest.TestCase):
         self.assertEqual(traits, {"dice": "mechanism", "deduction": "mechanism",
                                   "Brand New Thing": "mechanism", "New Theme": "theme"})
 
+    def test_groups_in_the_phrase_book_become_traits(self):
+        traits = self.load(mechanics=["Ladder Climbing"], groups=[
+            "Card Games: Climbing", "Card Games: Shedding / Stops", "Mechanism: Something Else"],
+            categories=[])["traits"]
+        self.assertEqual(traits, {"beating the last cards played": "mechanism",
+                                  "emptying your hand first": "mechanism"})
+
     def test_only_worthwhile_expansions_are_listed(self):
         def add_on(name, ratings=500):
             return {"id": 1, "name": name, "year": 2020, "ratings": ratings}
@@ -205,7 +212,13 @@ class DataTests(unittest.TestCase):
                 self.assertIn(kind, recommender.KIND_STRENGTH, label)
                 same.setdefault(recommender.simplify(phrase), []).append((label, phrase, kind))
         merged = {tuple(sorted(row[0] for row in rows)) for rows in same.values() if len(rows) > 1}
-        self.assertEqual(merged, {("Dice", "Dice Rolling"), ("Real-Time", "Real-time")})
+        self.assertEqual(merged, {("Dice", "Dice Rolling"), ("Real-Time", "Real-time"),
+                                  ("Card Games: Climbing", "Ladder Climbing"),
+                                  ("Card Games: Lane Battler", "Lane Battler"),
+                                  ("Flicking", "Mechanism: Finger Flicking Games"),
+                                  ("Hidden Movement", "Mechanism: Hidden Movement"),
+                                  ("Legacy Game", "Mechanism: Legacy"),
+                                  ("Mechanism: Tower Stacking", "Stacking and Balancing")})
         for rows in same.values():
             self.assertEqual(len({row[1:] for row in rows}), 1, rows)
         # A phrase we also use for our own tags must be the same kind of trait.

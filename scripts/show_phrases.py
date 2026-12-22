@@ -64,7 +64,7 @@ def main():
     book = read_phrase_book()
     used, lists, families = defaultdict(list), defaultdict(set), defaultdict(list)
     for game in games:
-        for field, name in (("mechanics", "Mechanic"), ("categories", "Category")):
+        for field, name in (("mechanics", "Mechanic"), ("categories", "Category"), ("groups", "Family")):
             for label in game[field]:
                 lists[label].add(name)
                 if game["name"] not in used[label][-1:]:
@@ -92,7 +92,7 @@ def main():
     phrases = Counter(e["What visitors see"] for e in book if e["What visitors see"])
     shared = [e for e in book if phrases[e["What visitors see"]] > 1]
     both = [e for e in book if len(lists[e["BGG label"]]) > 1]
-    section("Counted as one", "BGG has two versions of each of these. A game with both now gets the tag once.",
+    section("Counted as one", "BGG has more than one label for each of these. A game with several only gets the tag once.",
             table(headings, map(row, sorted(shared, key=lambda e: e["What visitors see"]) + both)))
 
     for kind, (title, intro) in KINDS.items():

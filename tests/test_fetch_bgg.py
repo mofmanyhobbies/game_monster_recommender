@@ -41,6 +41,7 @@ def game_xml(game_id):
       <link type="boardgamedesigner" id="3" value="A. Designer"/>
       <link type="boardgamefamily" id="4" value="Game: Example"/>
       <link type="boardgamefamily" id="5" value="Theme: Cats"/>
+      <link type="boardgamefamily" id="6" value="Card Games: Climbing"/>
       <link type="boardgameexpansion" id="900" value="Small"/>
       <link type="boardgameexpansion" id="901" value="Big"/>
       <link type="boardgameexpansion" id="999" value="Not in the rankings file"/>
@@ -116,6 +117,7 @@ class FetchTests(unittest.TestCase):
             "rating": 8.1, "bayes_rating": 7.5, "mechanics": ["Push Your Luck"],
             "categories": ["Dice"], "designers": ["A. Designer"],
             "families": ["Game: Example"],
+            "groups": ["Card Games: Climbing"],
             "expansions": [{"id": 901, "name": "Big", "year": None, "ratings": 500},
                            {"id": 900, "name": "Small", "year": 2021, "ratings": 100}],
         })

@@ -16,6 +16,7 @@ import re
 from datetime import date
 
 import recommender
+from fetch_bgg import PLAY_GROUPS
 from recommender import BGG_FILE, ROOT, Recommender, load_bgg, load_own, read_phrase_book
 
 SITE_DATA = ROOT / "docs" / "data" / "games.js"
@@ -49,7 +50,12 @@ def glossary(traits, source):
             entry = entries.setdefault(phrase, ["", []])
             entry[0] = entry[0] or row["Explanation"].strip()
             if source == "bgg" and row["BGG label"]:
-                entry[1].append(row["BGG label"])
+                # Families look like "Mechanism: Roll-and-Write". Only show one if there's no other label.
+                label = row["BGG label"]
+                if not label.startswith(PLAY_GROUPS):
+                    entry[1].append(label)
+                elif not entry[1]:
+                    entry[1].append(label.split(": ")[1])
     return {phrase: entry for phrase, entry in entries.items() if any(entry)}
 
 

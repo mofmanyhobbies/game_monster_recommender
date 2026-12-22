@@ -111,7 +111,7 @@ Multi-Use Cards,cards with several uses,mechanism,"Each card can be used in more
 Multiple Maps,several maps,detail,"There's more than one board to play on, either in the same game or as a choice.",
 Narrative Choice / Paragraph,story choices,mechanism,You read part of a story and choose what to do. Your choice leads to a different outcome.,
 Negotiation,negotiation,mechanism,"You make deals with other players, and usually have to talk them into it.",
-Neighbor Scope,dealing mainly with your neighbours,mechanism,"You mostly affect, or are affected by, the players sitting next to you.",
+Neighbor Scope,dealing mainly with your neighbours,detail,"You mostly affect, or are affected by, the players sitting next to you.",
 Network and Route Building,route building,mechanism,"You build connected paths, such as roads or railways, between places on the board.",
 Once-Per-Game Abilities,one-time powers,detail,"You have a strong ability that you can use only once, so timing is important.",
 Open Drafting,drafting from a shared display,mechanism,You take turns picking from cards or pieces that everyone can see.,
@@ -133,7 +133,7 @@ Prisoner's Dilemma,deciding whether to trust each other,mechanism,"You and anoth
 Programmed Movement,programming moves in advance,mechanism,"You plan several moves in secret, then everyone's plans play out. Things often don't go as you expected.",
 Push Your Luck,push-your-luck,mechanism,"You choose whether to stop and keep what you have, or carry on for more and risk losing it.",
 Questions and Answers,questions and answers,mechanism,"You ask questions to work something out, often with limits on how they can be answered.",
-Race,a race to finish first,mechanism,The first player to reach the finish or a goal wins or gets a bonus.,
+Race,a race to finish first,style,The first player to reach the finish or a goal wins or gets a bonus.,
 Random Production,chance deciding who gets resources,detail,"Dice or cards decide who gets resources each turn, as in Catan.",
 Ratio / Combat Results Table,battle results tables,mechanism,"You compare the strength of both sides, roll a dice and look up the result in a table. It's common in war games.",
 Re-rolling and Locking,re-rolling and keeping dice,mechanism,"You roll dice, keep the ones you like and roll the rest again, as in Yahtzee.",
@@ -156,7 +156,7 @@ Semi-Cooperative Game,partly co-operative play,mechanism,"You need to work toget
 Set Collection,set collection,mechanism,"You collect groups of matching or related things, and bigger or complete sets are worth more.",
 Simulation,simulating real situations,style,The game tries to copy how something works in real life.,
 Simultaneous Action Selection,choosing actions at the same time,mechanism,"Everyone secretly chooses what to do, then reveals it at the same time.",
-Singing,singing or humming,mechanism,You sing or hum as part of the game.,
+Singing,singing or humming,detail,You sing or hum as part of the game.,
 Single Loser Game,one loser instead of one winner,mechanism,"The game finds one loser, and everyone else is safe.",
 Single Play,a one-time experience,style,,Please check
 Slide / Push,sliding or pushing pieces,mechanism,"You push or slide pieces, which can move others out of the way.",
@@ -173,7 +173,7 @@ Sudden Death Ending,sudden wins or losses,detail,The game can end suddenly if so
 Tags,symbols that build combos,mechanism,"Cards have symbols on them, and other cards reward you for having certain ones.",
 Take That,direct attacks on other players,mechanism,"You can do things that directly harm another player, such as stealing from them or undoing their work.",
 Targeted Clues,clues only some players should get,mechanism,"You give a clue that you want some players to understand, but not everyone.",
-Team-Based Game,team play,mechanism,"You play in teams, and win or lose together.",
+Team-Based Game,team play,style,"You play in teams, and win or lose together.",
 Tech Trees / Tech Tracks,upgrades to unlock,mechanism,You unlock improvements in stages. Each one can open the way to better ones.,
 Three Dimensional Movement,moving up and down levels,mechanism,"Height matters, and pieces can move up or down as well as across.",
 Tile Placement,tile laying,mechanism,"You lay down tiles, and where each one goes affects your score or what you can do.",
@@ -281,3 +281,20 @@ World War I,First World War theme,theme,,
 World War II,Second World War theme,theme,,
 Zombies,zombie theme,theme,,
 ,engine building,mechanism,"You collect cards, buildings or abilities that work together, so your turns get more powerful as the game goes on.",Our own tag: the games are listed in extra_tags.csv
+Card Games: Climbing,beating the last cards played,mechanism,,From BGG's families
+Card Games: Draw and Discard,drawing and discarding,mechanism,"On your turn you draw a card and discard one, slowly improving the cards you hold.",From BGG's families
+Card Games: Lane Battler,battles across several lanes,mechanism,,From BGG's families
+Card Games: Shedding / Stops,emptying your hand first,mechanism,You try to get rid of all your cards before everyone else does.,From BGG's families
+Category: Dungeon Crawler,dungeon crawling,mechanism,"You lead heroes through a dangerous place, fighting monsters and collecting treasure along the way.",From BGG's families
+Category: Escape Room Games,escape room puzzles,mechanism,"You solve a chain of puzzles to escape or crack a case, often against the clock. You can usually only play each one once.",From BGG's families
+Mechanism: 4X,exploring and conquering,style,"You explore the map, expand your territory, gather resources and fight rivals. Gamers call these '4X' games.",From BGG's families
+Mechanism: Dice Drafting,drafting dice,mechanism,"Dice are rolled, then players take turns choosing which ones to use.",From BGG's families
+Mechanism: Finger Flicking Games,flicking pieces,mechanism,,From BGG's families
+Mechanism: Flip-and-Write,flip-and-write,mechanism,"A card is flipped, and players use it to fill in their own sheet.",From BGG's families
+Mechanism: Give a Clue / Get a Clue,giving clues,mechanism,"One player gives a clue, and others try to work out what it means.",From BGG's families
+Mechanism: Hidden Movement,hidden movement,mechanism,,From BGG's families
+Mechanism: Image Interpretation,interpreting pictures,mechanism,"You work out what a picture might mean, or use pictures as clues.",From BGG's families
+Mechanism: Legacy,legacy,mechanism,,From BGG's families
+Mechanism: Roll-and-Write,roll-and-write,mechanism,"Dice are rolled, and players use the results to fill in their own sheet.",From BGG's families
+Mechanism: Tableau Building,building up your own display,mechanism,You add cards or tiles to an area in front of you. They usually give you new abilities or points.,From BGG's families
+Mechanism: Tower Stacking,stacking and balancing,mechanism,,From BGG's families

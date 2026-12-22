@@ -106,6 +106,10 @@ def load_bgg(path=BGG_FILE, phrases=None, extra_tags=None):
             phrase, kind = phrases.get(name, (name, usual_kind))
             if phrase:
                 traits.setdefault(phrase, kind)
+        # BGG's families add more about how a game plays. Only those in our phrase book count.
+        for name in record["groups"]:
+            if name in phrases and phrases[name][0]:
+                traits.setdefault(*phrases[name])
         traits.update(extra_tags.get(record["id"], {}))
         series = [name for name in record["families"] if name not in NOT_A_SERIES]
         games.append(common_format(record, record["id"], traits, series))

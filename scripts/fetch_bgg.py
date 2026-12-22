@@ -266,6 +266,9 @@ def best_player_counts(item):
     return [count for count, total in votes.items() if total == most] if most else []
 
 
+PLAY_GROUPS = ("Card Games: ", "Category: ", "Mechanism: ")
+
+
 def make_record(item, row, expansions):
     """BGG's values as they are. BGG uses 0 for 'unknown', which becomes null."""
     names = [n.get("value") for n in item.findall("name") if n.get("type") == "primary"]
@@ -292,6 +295,8 @@ def make_record(item, row, expansions):
         "designers": links("boardgamedesigner"),
         # Such as "Game: Codenames", which links all the versions of a game.
         "families": [name for name in links("boardgamefamily") if name.startswith("Game: ")],
+        # Such as "Mechanism: Roll-and-Write": groups that say how a game plays.
+        "groups": [name for name in links("boardgamefamily") if name.startswith(PLAY_GROUPS)],
         "expansions": sorted(add_ons, key=lambda e: (-e["ratings"], e["name"])),  # best known first
     }
 
@@ -308,7 +313,7 @@ def print_report(games, failed, names, out_of_date, skipped, wanted):
     if len(failed) > 20:
         print(f"  ...and {len(failed) - 20} more")
     gaps = {field: sum(g[field] in (None, []) for g in games) for field in (games[0] if games else {})
-            if field not in ("families", "expansions")}  # many games have none
+            if field not in ("families", "groups", "expansions")}  # many games have none
     gaps = {field: count for field, count in gaps.items() if count}
     print("Games with missing details:" if gaps else "No missing details.")
     for field, count in gaps.items():
