@@ -115,7 +115,7 @@ def main():
     section(f"Game families ({len(series)})",
             "BGG groups versions of the same game into families. Only one game from each is suggested at a time. "
             "I ignore the Werewolf / Mafia family, because it holds many different games. "
-            "Families with only one game in our 3,000 aren't listed.",
+            "Families with only one game in our data aren't listed.",
             table(("Family", "Games", "Which games"), series, "plain"))
 
     contents = "".join(f"<li><a href='#s{i}'>{escape(title)}</a></li>" for i, (title, _) in enumerate(sections))

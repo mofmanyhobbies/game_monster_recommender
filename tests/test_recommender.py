@@ -206,6 +206,12 @@ class DataTests(unittest.TestCase):
         self.assertLessEqual(kinds, set(recommender.KIND_STRENGTH))
 
 
+    def test_versions_need_the_same_title_and_a_shared_designer(self):
+        names = ["Boats", "Boats: The Sequel", "Boats (Second Edition)", "Boats", "Star Wars: One", "Star Wars: Two"]
+        games = [{**game(name, []), "id": number, "series": []} for number, name in enumerate(names)]
+        recommender.link_versions(games, {0: ["Ann"], 1: ["Ann", "Bob"], 2: ["Bob"], 3: ["Cat"], 4: ["Ann"], 5: ["Ann"]})
+        self.assertEqual([len(g["series"]) for g in games], [1, 1, 1, 0, 0, 0])
+
     def test_only_approved_extra_tags_are_used(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "tags.csv"

@@ -29,7 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # ---------- Settings you might want to change ----------
-NUMBER_OF_GAMES = 3000      # how many top-ranked games to include
+NUMBER_OF_GAMES = 5000      # how many top-ranked games to include
 SECONDS_BETWEEN_CALLS = 5   # pause between requests, to be polite to BGG
 REFRESH_AFTER_DAYS = 90     # download a game's details again once this old
 # -------------------------------------------------------

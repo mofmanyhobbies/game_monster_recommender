@@ -20,6 +20,7 @@ not sharing one never counts against it.
 
 import csv
 import json
+import re
 import math
 import unicodedata
 from collections import Counter
@@ -67,8 +68,12 @@ HEAVY_FROM = 3.3
 LEFT_OUT = {
     15985,  # Blood Bowl: Living Rulebook
     345976,  # System Gateway (fan expansion for Android: Netrunner)
+    18291,  # Unpublished Prototype
+    21804,  # Traditional Card Games
 }
 NOT_A_SERIES = {"Game: Werewolf / Mafia"}  # many different games, not versions of one
+# Brands used for many different games, so sharing the name doesn't make them versions of one.
+BRANDS = {"starwars", "startrek", "thelordoftherings", "harrypotter", "agameofthrones", "thewitcher"}
 
 
 def read_phrase_book(path=PHRASES_FILE):
@@ -128,11 +133,38 @@ def add_profiles(games, profiles=None):
     return games
 
 
+def main_title(name):
+    """The part before any subtitle or edition: "Cascadia: Rolling Hills" gives "cascadia"."""
+    return simplify(re.split(r"[:(–]", name)[0]) or simplify(name)
+
+
+def link_versions(games, designers):
+    """Treat games with the same main title and a designer in common as one series.
+
+    BGG doesn't always group a remake or sequel with the original. Different
+    games that happen to share a title have different designers, so they stay
+    apart. designers is {game id: names}.
+    """
+    groups = {}
+    for game in games:
+        title = main_title(game["name"])
+        if title not in BRANDS:
+            groups.setdefault(title, []).append(game)
+    for title, group in groups.items():
+        known = {g["id"]: set(designers[g["id"]]) - {"(Uncredited)"} for g in group}
+        versions = [g for g in group
+                    if any(known[g["id"]] & known[other["id"]] for other in group if other is not g)]
+        for game in versions:
+            game["series"] = [*game["series"], f"Same title: {title}"]
+    return games
+
+
 def load_bgg(path=BGG_FILE, phrases=None, extra_tags=None):
     phrases = load_phrases() if phrases is None else phrases
     extra_tags = load_extra_tags() if extra_tags is None else extra_tags
     games = []
-    for record in json.loads(Path(path).read_text(encoding="utf-8"))["games"]:
+    records = json.loads(Path(path).read_text(encoding="utf-8"))["games"]
+    for record in records:
         if record["id"] in LEFT_OUT:
             continue
         labels = [(name, "mechanism") for name in record["mechanics"]]
@@ -150,7 +182,7 @@ def load_bgg(path=BGG_FILE, phrases=None, extra_tags=None):
         traits.update(extra_tags.get(record["id"], {}))
         series = [name for name in record["families"] if name not in NOT_A_SERIES]
         games.append(common_format(record, record["id"], traits, series))
-    return add_profiles(games)
+    return add_profiles(link_versions(games, {r["id"]: r["designers"] or [] for r in records}))
 
 
 def load_own(path=OWN_FILE):

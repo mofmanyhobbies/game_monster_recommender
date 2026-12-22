@@ -4,7 +4,7 @@ A free website that recommends board games by how they play.
 
 ## Where things stand
 
-The project folder is set up. The Stage 1 data script has collected details for BGG's top 3,000 games. The matching engine works with them, and our phrase book turns BGG's labels into plain English. The website uses them too, with pop-outs that explain board game terms.
+The project folder is set up. The Stage 1 data script has collected details for BGG's top 5,000 games. The matching engine works with them, and our phrase book turns BGG's labels into plain English. The website uses them too, with pop-outs that explain board game terms.
 
 The laptop needs two free programs, both already installed: Git (saves snapshots of the project) and Python 3.13 (runs the scripts).
 
@@ -38,7 +38,7 @@ Then open a terminal in this folder and run these, one at a time:
 | --- | --- |
 | `python scripts/fetch_bgg.py --check` | Shows the plan without downloading anything |
 | `python scripts/fetch_bgg.py --games 40` | A quick trial with 40 games |
-| `python scripts/fetch_bgg.py` | The full run: 3,000 games, about 15 minutes the first time |
+| `python scripts/fetch_bgg.py` | The full run: 5,000 games, about 25 minutes the first time |
 
 The result is `data/games.json`. You can stop with Ctrl+C at any time and run the command again to carry on.
 
@@ -103,6 +103,10 @@ After changing the game data or the matching settings, run `python scripts/build
 | `docs/data/games.js` | The packaged game data. Made by the script, so don't edit it |
 
 The matching method exists twice: in `scripts/recommender.py` and `docs/engine.js`. To check they agree, run the build script and open `tests/engine_check.html`. It should say PASS.
+
+## Versions of the same game
+
+Only one version of a game is suggested at a time. We use BGG's own families, and also link games that share a main title and a designer, such as Cascadia and Cascadia: Rolling Hills. Brands that cover many different games, such as Star Wars, are listed under `BRANDS` in `scripts/recommender.py` and aren't linked this way.
 
 ## Collection import
 
