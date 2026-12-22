@@ -4,7 +4,7 @@ A free website that recommends board games by how they play.
 
 ## Where things stand
 
-The project folder is set up. The Stage 1 data script has collected details for BGG's top 3,000 games. The matching engine works with them, and our phrase book turns BGG's labels into plain English. The test version of the website uses them too, with pop-outs that explain board game terms. It isn't online yet.
+The project folder is set up. The Stage 1 data script has collected details for BGG's top 3,000 games. The matching engine works with them, and our phrase book turns BGG's labels into plain English. The website uses them too, with pop-outs that explain board game terms.
 
 The laptop needs two free programs, both already installed: Git (saves snapshots of the project) and Python 3.13 (runs the scripts).
 
@@ -97,4 +97,15 @@ The matching method exists twice: in `scripts/recommender.py` and `docs/engine.j
 
 ## Publishing the site
 
-To be written in Stage 2.
+The site is the `docs/` folder, published free by GitHub Pages at `recommender.gamemonster.co.uk`. To update it, change the files, commit and push to GitHub. The live site follows a few minutes later.
+
+These are the settings that make it work:
+
+| Where | Setting |
+| --- | --- |
+| GitHub, your profile's Settings > Pages | `gamemonster.co.uk` verified, so nobody else can use its addresses on GitHub Pages |
+| GitHub, this repository's Settings > Pages | Deploy from a branch: `main`, folder `/docs`. Custom domain: `recommender.gamemonster.co.uk`. Enforce HTTPS on |
+| GoDaddy DNS, TXT record | The `_github-pages-challenge-...` record from GitHub. Leave it there, or the domain stops being verified |
+| GoDaddy DNS, CNAME record | `recommender` pointing to `mofmanyhobbies.github.io` |
+
+`docs/CNAME` holds the address too, so don't delete it. If you ever take the site down or make the repository private, delete the `recommender` record in GoDaddy first.
