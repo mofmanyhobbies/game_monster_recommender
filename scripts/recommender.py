@@ -12,6 +12,10 @@ It works in four steps:
 The engine never looks at where the data came from. Each source (BGG, or our
 own layer) has a small loader that turns it into the same format, so one can
 be swapped for another.
+
+Only some games have a rulebook profile ("checked" games). For the rest we
+don't know whether a rulebook trait applies. So sharing one lifts a game, but
+not sharing one never counts against it.
 """
 
 import csv
@@ -26,6 +30,8 @@ BGG_FILE = ROOT / "data" / "games.json"
 OWN_FILE = ROOT / "data" / "own" / "games.json"
 PHRASES_FILE = ROOT / "data" / "own" / "phrases.csv"  # our wording for BGG's labels
 EXTRA_TAGS_FILE = ROOT / "data" / "own" / "extra_tags.csv"  # traits BGG has no label for
+PROFILES = ROOT / "data" / "profiles"  # one file per game, written from its rulebook
+RULEBOOK_TRAITS_FILE = ROOT / "data" / "own" / "rulebook_traits.csv"
 
 # ---------- Settings that change the results ----------
 KIND_STRENGTH = {
@@ -43,6 +49,8 @@ SHARED_ENOUGH = 0.2     # how much must be shared to count as common ground
 WEIGHT_PENALTY = 0.08   # per complexity point outside your games' range
 HEAVIER_PENALTY = 0.08  # extra for more complex games, growing with the size of the jump
 TIME_PENALTY = 0.06     # each time the length doubles (or halves) outside it
+# Don't show the first trait when the second, which is more exact, says it better.
+SAID_BETTER = {"push-your-luck": "stop or risk it all"}
 SERIES_LIMIT = 1        # most picks from one series, such as the Codenames games
 # ------------------------------------------------------
 
@@ -52,7 +60,8 @@ HEAVY_FROM = 3.3
 
 # ---------- Loading data into one common format ----------
 # Each game: id, name, year, min_players, max_players, playing_time, weight,
-# traits as {label: kind}, and series as a list of names.
+# traits as {label: kind}, series as a list of names, and checked (True if it
+# has an approved rulebook profile).
 
 # Listed by BGG as games, but not something you can buy and play by itself.
 LEFT_OUT = {
@@ -91,6 +100,34 @@ def load_extra_tags(path=EXTRA_TAGS_FILE):
     return tags
 
 
+def read_new_traits(path=RULEBOOK_TRAITS_FILE):
+    """The approved rulebook traits and their explanations."""
+    return {row["Trait"]: row["Explanation"] for row in read_phrase_book(path)}
+
+
+def load_profiles(folder=PROFILES):
+    found = [json.loads(path.read_text(encoding="utf-8")) for path in folder.glob("*.json")]
+    return sorted(found, key=lambda p: (p["approved"], p["name"]))  # ones to check come first
+
+
+def add_profiles(games, profiles=None):
+    """Add the rulebook traits from approved profiles.
+
+    A profile's ordinary traits aren't added. When we tried it, results got
+    worse: BGG uses some of those labels in its own way, so a few extra ones
+    on 20 games pulled in the wrong matches.
+    """
+    new_traits = read_new_traits()
+    approved = {p["id"]: p for p in (load_profiles() if profiles is None else profiles) if p["approved"]}
+    for game in games:
+        if game["id"] in approved:
+            game["checked"] = True
+            for trait in approved[game["id"]]["traits"]:
+                if trait in new_traits:
+                    game["traits"][trait] = "rulebook"
+    return games
+
+
 def load_bgg(path=BGG_FILE, phrases=None, extra_tags=None):
     phrases = load_phrases() if phrases is None else phrases
     extra_tags = load_extra_tags() if extra_tags is None else extra_tags
@@ -113,23 +150,23 @@ def load_bgg(path=BGG_FILE, phrases=None, extra_tags=None):
         traits.update(extra_tags.get(record["id"], {}))
         series = [name for name in record["families"] if name not in NOT_A_SERIES]
         games.append(common_format(record, record["id"], traits, series))
-    return games
+    return add_profiles(games)
 
 
 def load_own(path=OWN_FILE):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     names = data["traits"]
-    return [
+    return add_profiles([
         common_format(record, record["bgg_id"],
                       {names[t]["label"]: names[t]["kind"] for t in record["traits"]})
         for record in data["games"]
-    ]
+    ])
 
 
 def common_format(record, game_id, traits, series=()):
     fields = ("name", "year", "min_players", "max_players", "playing_time", "weight")
     return {"id": game_id, **{field: record[field] for field in fields},
-            "traits": traits, "series": list(series)}
+            "traits": traits, "series": list(series), "checked": False}
 
 
 def simplify(title):
@@ -145,6 +182,11 @@ class Recommender:
         self.games = games
         counts = Counter(trait for game in games for trait in game["traits"])
         self.rarity = {trait: math.log(len(games) / n) for trait, n in counts.items()}
+        # Rulebook traits can only be rare or common among the games we've checked.
+        checked = [game for game in games if game.get("checked")]
+        self.rulebook = {t for g in checked for t, kind in g["traits"].items() if kind == "rulebook"}
+        for trait in self.rulebook:
+            self.rarity[trait] = math.log(len(checked) / counts[trait])
 
     def find(self, title):
         """The game with this title, or failing that one that starts with it."""
@@ -166,6 +208,10 @@ class Recommender:
     def ranked_traits(self, game, traits):
         return sorted(traits, key=lambda t: (-round(self.value(game, t), 9), t))
 
+    def counted(self, traits, other):
+        """Leave out rulebook traits the other game doesn't share: see the top of this file."""
+        return [t for t in traits if t in other or t not in self.rulebook]
+
     def common_ground(self, chosen):
         """Returns (do they share enough to build on?, the traits to show).
 
@@ -174,16 +220,17 @@ class Recommender:
         """
         first = chosen[0]
         if len(chosen) == 1:
-            return True, self.ranked_traits(first, first["traits"])
+            return True, best_worded(self.ranked_traits(first, first["traits"]), chosen)
         shared = [t for t in first["traits"] if all(t in g["traits"] for g in chosen)]
         shared_value = sum(self.value(first, t) for t in shared)
-        typical = sum(self.value(g, t) for g in chosen for t in g["traits"]) / len(chosen)
+        typical = sum(self.value(g, t) for g in chosen
+                      for t in self.counted(g["traits"], shared)) / len(chosen)
         about_play = any(first["traits"][t] not in ("theme", "detail") for t in shared)
         if about_play and shared_value >= SHARED_ENOUGH * typical:
-            return True, self.ranked_traits(first, shared)
-        blend = self.ranked_traits(first, shared)
+            return True, best_worded(self.ranked_traits(first, shared), chosen)
+        blend = best_worded(self.ranked_traits(first, shared), chosen)
         for game in chosen:
-            for trait in self.ranked_traits(game, game["traits"])[:2]:
+            for trait in best_worded(self.ranked_traits(game, game["traits"]), chosen)[:2]:
                 if trait not in blend:
                     blend.append(trait)
         return False, blend
@@ -212,7 +259,7 @@ class Recommender:
         """0 means nothing in common. Close to 1 means nearly everything."""
         coverage = []
         for table in tables:
-            total = sum(table.values())
+            total = sum(table[t] for t in self.counted(table, game["traits"]))
             matched = sum(v for trait, v in table.items() if trait in game["traits"])
             coverage.append(matched / total if total else 0)
         average = sum(coverage) / len(coverage)
@@ -220,9 +267,10 @@ class Recommender:
         if not score:
             return 0
 
-        everything = sum(self.value(game, t) for t in game["traits"])
+        wanted = {t for table in tables for t in table}
+        everything = sum(self.value(game, t) for t in self.counted(game["traits"], wanted))
         related = sum(self.value(game, t) for t in game["traits"]
-                      if any(t in table for table in tables))
+                      if t in wanted)
         focus = related / everything if everything else 0
         score *= 1 - FOCUS_SHARE + FOCUS_SHARE * focus
 
@@ -263,6 +311,7 @@ class Recommender:
                 if trait in game["traits"]:
                     importance[trait] = max(value, importance.get(trait, 0))
         ordered = sorted(importance, key=lambda t: (-round(importance[t], 9), t))
+        ordered = best_worded(ordered, chosen)
 
         # Mention at least one trait from each chosen game it reflects.
         mentioned = []
@@ -288,6 +337,14 @@ class Recommender:
         if missing:
             reason += f" Doesn't share anything with {join_words(missing)}."
         return {"matched": mentioned, "reason": reason}
+
+
+def best_worded(traits, chosen):
+    """Drop a trait if a more exact one in the list covers every chosen game that has it."""
+    def covered(trait):
+        better = SAID_BETTER.get(trait)
+        return better in traits and all(better in g["traits"] for g in chosen if trait in g["traits"])
+    return [t for t in traits if not covered(t)]
 
 
 def limit_series(scored, count, chosen):

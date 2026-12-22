@@ -20,8 +20,10 @@ const GameEngine = (() => {
 
   /* Turn the packaged data back into games. traits is a Map of label to kind. */
   function unpack(data) {
+    const checked = new Set(data.checked);
     return data.games.map(([id, name, year, minPlayers, maxPlayers, time, weight, traits, series = []]) => ({
       id, name, year, minPlayers, maxPlayers, time, weight, series,
+      checked: checked.has(id),
       search: simplify(name),
       traits: new Map(traits.map((number) => data.traits[number])),
     }));
@@ -51,21 +53,37 @@ const GameEngine = (() => {
       for (const trait of game.traits.keys()) counts.set(trait, (counts.get(trait) || 0) + 1);
     }
     const rarity = new Map([...counts].map(([t, n]) => [t, Math.log(games.length / n)]));
+    // Rulebook traits can only be rare or common among the games we've checked.
+    const checked = games.filter((g) => g.checked);
+    const rulebook = new Set(checked.flatMap((g) => [...g.traits].filter(([, kind]) => kind === "rulebook").map(([t]) => t)));
+    for (const trait of rulebook) rarity.set(trait, Math.log(checked.length / counts.get(trait)));
+    // Sharing a rulebook trait lifts a game, but not sharing one never counts against it.
+    const counted = (traits, other) => [...traits].filter((t) => other.has(t) || !rulebook.has(t));
     const value = (game, trait) => rarity.get(trait) * S.KIND_STRENGTH[game.traits.get(trait)];
 
     function rankedTraits(game, traits = [...game.traits.keys()]) {
       return [...traits].sort((a, b) => tidy(value(game, b)) - tidy(value(game, a)) || byText(a, b));
     }
 
+    /* Drop a trait if a more exact one in the list covers every chosen game that has it. */
+    function bestWorded(traits, chosen) {
+      return traits.filter((trait) => {
+        const better = S.SAID_BETTER[trait];
+        return !(traits.includes(better) && chosen.every((g) => !g.traits.has(trait) || g.traits.has(better)));
+      });
+    }
+
     function commonGround(chosen) {
       const first = chosen[0];
-      if (chosen.length === 1) return [true, rankedTraits(first)];
+      if (chosen.length === 1) return [true, bestWorded(rankedTraits(first), chosen)];
       const shared = [...first.traits.keys()].filter((t) => chosen.every((g) => g.traits.has(t)));
       const sharedValue = sum(shared.map((t) => value(first, t)));
-      const typical = sum(chosen.flatMap((g) => [...g.traits.keys()].map((t) => value(g, t)))) / chosen.length;
+      const inAll = new Set(shared);
+      const typical = sum(chosen.flatMap((g) => counted(g.traits.keys(), inAll).map((t) => value(g, t)))) / chosen.length;
       const aboutPlay = shared.some((t) => !["theme", "detail"].includes(first.traits.get(t)));
-      if (aboutPlay && sharedValue >= S.SHARED_ENOUGH * typical) return [true, rankedTraits(first, shared)];
-      return [false, [...new Set([...rankedTraits(first, shared), ...chosen.flatMap((g) => rankedTraits(g).slice(0, 2))])]];
+      if (aboutPlay && sharedValue >= S.SHARED_ENOUGH * typical) return [true, bestWorded(rankedTraits(first, shared), chosen)];
+      return [false, [...new Set([...bestWorded(rankedTraits(first, shared), chosen),
+        ...chosen.flatMap((g) => bestWorded(rankedTraits(g), chosen).slice(0, 2))])]];
     }
 
     /* For each chosen game, how much each of its traits matters. */
@@ -84,7 +102,7 @@ const GameEngine = (() => {
 
     function scoreGame(game, chosen, tables) {
       const coverage = tables.map((table) => {
-        const total = sum([...table.values()]);
+        const total = sum(counted(table.keys(), game.traits).map((t) => table.get(t)));
         const matched = sum([...table].filter(([t]) => game.traits.has(t)).map(([, v]) => v));
         return total ? matched / total : 0;
       });
@@ -92,9 +110,10 @@ const GameEngine = (() => {
       let score = S.WORST_MATCH_SHARE * Math.min(...coverage) + (1 - S.WORST_MATCH_SHARE) * average;
       if (!score) return 0;
 
-      const own = [...game.traits.keys()];
+      const wanted = new Set(tables.flatMap((table) => [...table.keys()]));
+      const own = counted(game.traits.keys(), wanted);
       const everything = sum(own.map((t) => value(game, t)));
-      const related = sum(own.filter((t) => tables.some((table) => table.has(t))).map((t) => value(game, t)));
+      const related = sum(own.filter((t) => wanted.has(t)).map((t) => value(game, t)));
       score *= 1 - S.FOCUS_SHARE + S.FOCUS_SHARE * (everything ? related / everything : 0);
 
       const jump = outsideRange(game, chosen, "weight");
@@ -114,7 +133,8 @@ const GameEngine = (() => {
           if (game.traits.has(trait)) weights.set(trait, Math.max(v, weights.get(trait) || 0));
         }
       }
-      const ordered = [...weights.keys()].sort((a, b) => tidy(weights.get(b)) - tidy(weights.get(a)) || byText(a, b));
+      const ordered = bestWorded([...weights.keys()]
+        .sort((a, b) => tidy(weights.get(b)) - tidy(weights.get(a)) || byText(a, b)), chosen);
 
       const matched = [];
       for (const table of tables) {
@@ -198,7 +218,7 @@ const GameEngine = (() => {
       return found.sort((a, b) => a.rank - b.rank || a.order - b.order).slice(0, limit).map((f) => f.game);
     }
 
-    return { games, byId: new Map(games.map((g) => [g.id, g])), recommend, relatives, suggest, rankedTraits };
+    return { games, byId: new Map(games.map((g) => [g.id, g])), recommend, relatives, suggest, rankedTraits, bestWorded };
   }
 
   return { create, joinWords, simplify };

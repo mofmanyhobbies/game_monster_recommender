@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from recommender import read_phrase_book  # noqa: E402
-from show_profiles import PROFILES, SCALES, TEXTS, load_profiles, read_new_traits  # noqa: E402
+from recommender import PROFILES, load_profiles, read_new_traits, read_phrase_book  # noqa: E402
+from show_profiles import SCALES, TEXTS  # noqa: E402
 
 FIELDS = {"id", "name", "turn", "traits", "confidence", "rulebook", "approved", *SCALES, *TEXTS}
 

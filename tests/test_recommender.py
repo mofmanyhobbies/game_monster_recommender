@@ -141,6 +141,49 @@ class EngineTests(unittest.TestCase):
         self.assertIsNone(engine.find("!"))
 
 
+class RulebookTraitTests(unittest.TestCase):
+    def build(self, *shared):
+        """A chosen game with two rulebook traits, and two alike matches. Only one was checked."""
+        def make(name, extra=()):
+            made = game(name, ["push-your-luck"] + (["only here"] if name == "Chosen" else []))
+            made["traits"].update(dict.fromkeys(extra, "rulebook"))
+            made["checked"] = bool(extra) or name == "Checked"
+            return made
+        games = [make("Chosen", ["stop or risk it all", "chains"]), make("Checked", shared), make("Not checked")]
+        others = [make(f"Read {i}", ["something else"]) for i in range(5)]
+        return Recommender(games + others + [game(f"Filler {i}", [f"other {i}"]) for i in range(20)])
+
+    def scores(self, *shared):
+        engine = self.build(*shared)
+        result = engine.recommend([engine.find("Chosen")], count=20)
+        return {pick["game"]["name"]: pick["score"] for pick in result["picks"]}
+
+    def test_sharing_a_rulebook_trait_lifts_a_game(self):
+        scores = self.scores("chains")
+        self.assertGreater(scores["Checked"], scores["Not checked"])
+
+    def test_not_sharing_one_never_counts_against_a_game(self):
+        scores = self.scores()
+        self.assertEqual(scores["Checked"], scores["Not checked"])
+        self.assertGreaterEqual(self.scores("something else")["Checked"], scores["Not checked"])
+
+    def test_the_more_exact_trait_is_shown(self):
+        engine = self.build("stop or risk it all")
+        result = engine.recommend([engine.find("Chosen")], count=20)
+        self.assertNotIn("push-your-luck", result["common_ground"])
+        matched = {pick["game"]["name"]: pick["matched"] for pick in result["picks"]}
+        self.assertEqual(matched["Checked"], ["stop or risk it all"])
+        self.assertEqual(matched["Not checked"], ["push-your-luck"])
+
+    def test_only_approved_profiles_and_rulebook_traits_are_added(self):
+        def profile(number, approved):
+            return {"id": number, "approved": approved, "traits": ["losing points for gaps", "deduction"]}
+        games = [{"id": 1, "traits": {}, "checked": False}, {"id": 2, "traits": {}, "checked": False}]
+        recommender.add_profiles(games, [profile(1, True), profile(2, False)])
+        self.assertEqual(games[0], {"id": 1, "traits": {"losing points for gaps": "rulebook"}, "checked": True})
+        self.assertEqual(games[1], {"id": 2, "traits": {}, "checked": False})
+
+
 class DataTests(unittest.TestCase):
     def load(self, **details):
         record = {"id": 7, "name": "X", "year": 2020, "min_players": 1, "max_players": 2,
@@ -253,7 +296,8 @@ class BriefSearchTests(unittest.TestCase):
 
     def test_flip_7_and_sagrada(self):
         top = self.top("Flip 7", "Sagrada")
-        self.assertTrue(all("push-your-luck" in g["traits"] for g in top))
+        # One place can go to a placement puzzle like Azul, which shares rulebook traits with Sagrada.
+        self.assertGreaterEqual(sum("push-your-luck" in g["traits"] for g in top), 4)
         self.assertLessEqual({"push-your-luck", "puzzly choices"}, set(top[0]["traits"]))
 
     def test_trading_means_trading_between_players(self):

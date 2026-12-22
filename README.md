@@ -69,7 +69,9 @@ BGG has no label for some things, such as engine building. `data/own/extra_tags.
 
 Each file in `data/profiles/` describes how one game plays, written in our own words from its rulebook. The rulebooks stay in `rulebooks/`, named by BGG number, and never go into git. Profiles can only use traits from the phrase book or from `data/own/rulebook_traits.csv`, which lists the extra ones we've approved.
 
-To read the profiles side by side, run `python scripts/show_profiles.py` and open `profile-review.html`. The website doesn't use the profiles yet.
+To read the profiles side by side, run `python scripts/show_profiles.py` and open `profile-review.html`.
+
+Once a profile is marked `"approved": true`, its rulebook traits (the yellow ones on that page) count towards the recommendations. Run `python scripts/build_site.py` to pass them on to the website. Sharing a rulebook trait lifts a game, but not sharing one never counts against it, because we've only read some of the rulebooks.
 
 ## Checking the recommendations
 

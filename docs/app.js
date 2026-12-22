@@ -252,7 +252,7 @@
   /* One of the visitor's own games, for comparing with the recommendations.
      Traits all their games share come first, with a tick. */
   function chosenTile(game) {
-    const all = engine.rankedTraits(game);
+    const all = engine.bestWorded(engine.rankedTraits(game), chosen);
     const shared = chosen.length > 1 ? all.filter((t) => chosen.every((g) => g.traits.has(t))) : [];
     const rest = all.filter((t) => !shared.includes(t));
     const tags = listOf("matched", [...shared.map((t) => traitItem(t, "✓ ")), ...rest.map((t) => traitItem(t))]);

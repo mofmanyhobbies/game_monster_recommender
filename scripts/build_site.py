@@ -17,7 +17,8 @@ from datetime import date
 
 import recommender
 from fetch_bgg import PLAY_GROUPS
-from recommender import BGG_FILE, ROOT, Recommender, load_bgg, load_own, read_phrase_book
+from recommender import (BGG_FILE, ROOT, Recommender, load_bgg, load_own, read_new_traits,
+                         read_phrase_book)
 
 SITE_DATA = ROOT / "docs" / "data" / "games.js"
 SITE_EXPANSIONS = ROOT / "docs" / "data" / "expansions.js"
@@ -31,7 +32,7 @@ JUST_EXTRAS = re.compile(
     r"sleeves?|playmat|inserts?|calendar|kickstarter|upgrade|brettspiel\w*|spielbox)\b", re.IGNORECASE)
 SETTINGS = ("KIND_STRENGTH", "MINOR_KINDS", "SERIES_LIMIT", "SHARED_BOOST", "WORST_MATCH_SHARE", "FOCUS_SHARE",
             "SHARED_ENOUGH", "WEIGHT_PENALTY", "HEAVIER_PENALTY", "TIME_PENALTY",
-            "LIGHT_UP_TO", "HEAVY_FROM")
+            "LIGHT_UP_TO", "HEAVY_FROM", "SAID_BETTER")
 FILTERS = (
     {},
     {"players": [2, 2]},
@@ -43,7 +44,7 @@ FILTERS = (
 
 def glossary(traits, source):
     """For the pop-outs: {phrase: [explanation, BGG's label or labels]}."""
-    entries = {}
+    entries = {trait: [text, []] for trait, text in read_new_traits().items() if trait in traits}
     for row in read_phrase_book():
         phrase = row["What visitors see"].strip()
         if phrase in traits:
@@ -83,6 +84,7 @@ def pack(games, source):
         "traits": traits,
         "glossary": glossary({label for label, _ in traits}, source),
         "games": packed,
+        "checked": [game["id"] for game in games if game["checked"]],
     }
 
 
@@ -104,6 +106,10 @@ def expected_results(games):
     groups = [[g] for g in sample]
     groups += [list(pair) for pair in zip(sample, sample[7:])]
     groups += [list(three) for three in zip(sample, sample[5:], sample[11:])]
+    checked = [g for g in games if g["checked"]]
+    groups += [[g] for g in checked]
+    groups += [list(pair) for pair in zip(checked, checked[3:])]
+    groups += [list(pair) for pair in zip(checked, sample)]  # one checked, one not
     results = []
     for number, chosen in enumerate(groups):
         filters = FILTERS[number % len(FILTERS)]

@@ -6,14 +6,10 @@ It writes profile-review.html in the project folder. The page is only for
 reading: the profiles themselves are in data/profiles/, one file per game.
 """
 
-import csv
-import json
 from html import escape
 
-from recommender import BGG_FILE, ROOT, load_bgg
+from recommender import BGG_FILE, ROOT, load_bgg, load_profiles, read_new_traits
 
-PROFILES = ROOT / "data" / "profiles"
-NEW_TRAITS = ROOT / "data" / "own" / "rulebook_traits.csv"
 PAGE = ROOT / "profile-review.html"
 SCALES = {
     "interaction": ("How much players affect each other", "hardly", "a lot"),
@@ -32,17 +28,6 @@ ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:4px 0 0}
 .new{background:#ffd97a;color:#2b2100;border-color:#ffd97a}.gone{border-style:dashed;color:var(--soft)}
 .scale{display:grid;grid-template-columns:1fr auto;font-size:14px;margin-top:6px}.dots{letter-spacing:3px}.scale small{grid-column:1/-1;color:var(--soft)}
 footer{margin-top:14px;font-size:13px;color:var(--soft)}"""
-
-
-def read_new_traits(path=NEW_TRAITS):
-    """The approved rulebook traits and their explanations."""
-    with open(path, encoding="utf-8-sig", newline="") as file:
-        return {row["Trait"]: row["Explanation"] for row in csv.DictReader(file)}
-
-
-def load_profiles(folder=PROFILES):
-    found = [json.loads(path.read_text(encoding="utf-8")) for path in folder.glob("*.json")]
-    return sorted(found, key=lambda p: (p["approved"], p["name"]))  # ones to check come first
 
 
 def chips(traits, css=""):
