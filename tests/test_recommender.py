@@ -172,6 +172,12 @@ class DataTests(unittest.TestCase):
         for phrase, kind in load_phrases().values():
             self.assertEqual(ours.get(phrase, kind), kind, phrase)
 
+    def test_explanations_are_short_and_only_used_when_we_are_sure(self):
+        for row in recommender.read_phrase_book():
+            self.assertLessEqual(len(row["Explanation"]), 220, row["BGG label"])
+            if row["Note"].startswith("Please check"):
+                self.assertEqual(row["Explanation"], "", row["BGG label"])
+
     def test_phrase_book_covers_every_bgg_label(self):
         if not recommender.BGG_FILE.exists():
             self.skipTest("BGG's data isn't on this computer")

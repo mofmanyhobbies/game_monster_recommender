@@ -56,15 +56,19 @@ HEAVY_FROM = 3.3
 NOT_A_SERIES = {"Game: Werewolf / Mafia"}  # many different games, not versions of one
 
 
+def read_phrase_book(path=PHRASES_FILE):
+    with open(path, encoding="utf-8-sig", newline="") as file:
+        return list(csv.DictReader(file))
+
+
 def load_phrases(path=PHRASES_FILE):
     """Our phrase book: {BGG label: (what visitors see, kind)}.
 
     Labels given the same phrase count as one trait. A blank phrase leaves the
     label out. BGG's own data is never changed.
     """
-    with open(path, encoding="utf-8-sig", newline="") as file:
-        return {row["BGG label"]: (row["What visitors see"].strip(), row["Kind"].strip())
-                for row in csv.DictReader(file)}
+    return {row["BGG label"]: (row["What visitors see"].strip(), row["Kind"].strip())
+            for row in read_phrase_book(path)}
 
 
 def load_bgg(path=BGG_FILE, phrases=None):

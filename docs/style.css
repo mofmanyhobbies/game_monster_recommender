@@ -63,10 +63,23 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 #common p { margin: 0 0 12px; }
 #common details { margin-top: 12px; font-size: 14px; }
 #common summary { cursor: pointer; font-weight: 500; padding: 6px 0; }
-.traits { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.traits { align-items: baseline; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .traits li { background: var(--teal); color: var(--on-splash); border-radius: 999px; padding: 5px 12px; font-weight: 500; font-size: 14px; }
 .profile { border-top: 1px solid var(--line); padding: 8px 0; }
-.profile span { display: block; color: var(--soft); }
+.profile p { margin: 4px 0 0 !important; }
+.labels { color: var(--soft); font-size: 13px; }
+.plain { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; margin: 0; padding: 0; list-style: none; }
+#common .tip-hint { margin: 12px 0 0; font-size: 14px; color: var(--soft); }
+
+/* ---------- Pop-out explanations ---------- */
+.term { border: 0; padding: 2px 0; margin: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.term:hover, .term[aria-expanded=true] { text-decoration-style: solid; }
+.tip { position: absolute; inset: auto; margin: 0; width: max-content; max-width: min(320px, calc(100vw - 24px)); padding: 14px 16px; border: 1px solid var(--line); border-top: 6px solid var(--yellow); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 15px; box-shadow: 0 10px 30px #0005; }
+.tip:focus { outline: none; }
+.tip h2 { margin: 0 0 4px; font-size: 17px; line-height: 1.25; }
+.tip h2::first-letter { text-transform: uppercase; }
+.tip p { margin: 0; }
+.tip .tip-label { margin-top: 8px; font-size: 13px; color: var(--soft); }
 .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; position: relative; }
 .card h3 { margin: 6px 0 0; font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
@@ -77,7 +90,7 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 .card:nth-child(4n+2) { --splash: var(--pink); }
 .card:nth-child(4n+3) { --splash: var(--yellow); }
 .card:nth-child(4n+4) { --splash: var(--mint); }
-.meta, .matched { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.meta, .matched { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .meta li { border-radius: 8px; padding: 3px 9px; background: light-dark(#e6f3f0, #1f4246); }
 .matched li { font-weight: 500; border-radius: 999px; padding: 3px 10px; background: var(--mint); color: var(--on-splash); }
 .weight { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); }

@@ -4,7 +4,7 @@ A free website that recommends board games by how they play.
 
 ## Where things stand
 
-The project folder is set up. The Stage 1 data script has collected details for BGG's top 3,000 games. The matching engine works with them, and our phrase book turns BGG's labels into plain English. The test version of the website still uses about 130 of our own hand-tagged games until the wording is approved. It isn't online yet.
+The project folder is set up. The Stage 1 data script has collected details for BGG's top 3,000 games. The matching engine works with them, and our phrase book turns BGG's labels into plain English. The test version of the website uses them too, with pop-outs that explain board game terms. It isn't online yet.
 
 The laptop needs two free programs, both already installed: Git (saves snapshots of the project) and Python 3.13 (runs the scripts).
 
@@ -50,7 +50,7 @@ To test the script without contacting BGG, run `python -m unittest discover test
 
 ## Changing the wording
 
-`data/own/phrases.csv` is the phrase book. It opens in Excel (keep it as a CSV file when you save). Each row has BGG's label, what visitors see, and what kind of trait it is:
+`data/own/phrases.csv` is the phrase book. It opens in Excel (keep it as a CSV file when you save). Each row has BGG's label, what visitors see, what kind of trait it is, and the beginner explanation that pops out on the site. Leave the explanation blank for no pop-out. After any change, run `python scripts/build_site.py`. These are the kinds:
 
 | Kind | Meaning | Effect on matching |
 | --- | --- | --- |

@@ -6,12 +6,11 @@ It writes phrase-book.html in the project folder. The page is only for reading:
 to change the wording, edit data/own/phrases.csv and run this again.
 """
 
-import csv
 import json
 from collections import Counter, defaultdict
 from html import escape
 
-from recommender import BGG_FILE, NOT_A_SERIES, PHRASES_FILE, ROOT, load_own
+from recommender import BGG_FILE, NOT_A_SERIES, ROOT, load_own, read_phrase_book
 
 PAGE = ROOT / "phrase-book.html"
 KINDS = {
@@ -62,8 +61,7 @@ def table(headings, rows, css=""):
 
 def main():
     games = json.loads(BGG_FILE.read_text(encoding="utf-8"))["games"]  # best ranked first
-    with open(PHRASES_FILE, encoding="utf-8-sig", newline="") as file:
-        book = list(csv.DictReader(file))
+    book = read_phrase_book()
     used, lists, families = defaultdict(list), defaultdict(set), defaultdict(list)
     for game in games:
         for field, name in (("mechanics", "Mechanic"), ("categories", "Category")):
@@ -76,10 +74,11 @@ def main():
 
     def row(entry):
         label = entry["BGG label"]
-        return (label, entry["What visitors see"] or "(left out)", " and ".join(sorted(lists[label])),
+        return (label, entry["What visitors see"] or "(left out)", entry["Explanation"],
+                " and ".join(sorted(lists[label])),
                 len(used[label]), ", ".join(used[label][:3]))
 
-    headings = ("BGG's label", "What visitors see", "BGG's list", "Games", "Best-ranked examples")
+    headings = ("BGG's label", "What visitors see", "Pop-out explanation", "BGG's list", "Games", "Best-ranked examples")
     sections = []
 
     def section(title, intro, content):

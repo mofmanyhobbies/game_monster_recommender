@@ -15,7 +15,7 @@ import json
 from datetime import date
 
 import recommender
-from recommender import BGG_FILE, ROOT, Recommender, load_bgg, load_own
+from recommender import BGG_FILE, ROOT, Recommender, load_bgg, load_own, read_phrase_book
 
 SITE_DATA = ROOT / "docs" / "data" / "games.js"
 EXPECTED = ROOT / "tests" / "engine_expected.js"
@@ -29,6 +29,19 @@ FILTERS = (
     {"complexity": "medium"},
     {"complexity": "heavy", "count": 5},
 )
+
+
+def glossary(traits, source):
+    """For the pop-outs: {phrase: [explanation, BGG's label or labels]}."""
+    entries = {}
+    for row in read_phrase_book():
+        phrase = row["What visitors see"].strip()
+        if phrase in traits:
+            entry = entries.setdefault(phrase, ["", []])
+            entry[0] = entry[0] or row["Explanation"].strip()
+            if source == "bgg":
+                entry[1].append(row["BGG label"])
+    return {phrase: entry for phrase, entry in entries.items() if any(entry)}
 
 
 def pack(games, source):
@@ -53,6 +66,7 @@ def pack(games, source):
         "built": date.today().isoformat(),
         "settings": {name: getattr(recommender, name) for name in SETTINGS},
         "traits": traits,
+        "glossary": glossary({label for label, _ in traits}, source),
         "games": packed,
     }
 

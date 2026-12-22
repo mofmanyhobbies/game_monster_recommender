@@ -2,6 +2,7 @@
 (() => {
   const MOST_GAMES = 8;
   const TRAITS_SHOWN = 10;
+  const COMPLEXITY = "How hard a game is to learn and play, from 1 (very simple) to 5 (very demanding).";
   const HINT = "Start typing and pick a game from the list.";
   const $ = (id) => document.getElementById(id);
 
@@ -27,7 +28,53 @@
     element.append(...children);
     return element;
   }
-  const listOf = (className, items) => make("ul", { className }, ...items.map((text) => make("li", {}, text)));
+  const listOf = (className, items) => make("ul", { className }, ...items.map((item) => make("li", {}, item)));
+
+  /* ---------- Pop-out explanations ---------- */
+  const glossary = window.GAME_DATA.glossary || {};
+  const tip = $("tip");
+  let tipOwner = null;    // the button whose explanation is showing
+  let wasOpen = null;     // set when a press closes a pop-out, so the click doesn't reopen it
+
+  tip.addEventListener("toggle", (event) => {
+    if (event.newState !== "closed") return;
+    tipOwner?.setAttribute("aria-expanded", "false");
+    tipOwner = null;
+  });
+
+  function explain(button, title, text, labels = []) {
+    if (wasOpen === button) return;
+    if (tip.matches(":popover-open")) tip.hidePopover();
+    tipOwner?.setAttribute("aria-expanded", "false");
+    $("tipTitle").textContent = title;
+    $("tipText").textContent = text;
+    $("tipLabel").textContent = labels.length ? `BoardGameGeek calls this: ${labels.join(" / ")}` : "";
+    $("tipLabel").hidden = !labels.length;
+    tip.showPopover();
+    // Below the button if there's room, or above it, and never off the side.
+    const spot = button.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const below = spot.bottom + 8 + tip.offsetHeight <= innerHeight || spot.top < tip.offsetHeight + 8;
+    tip.style.left = `${Math.max(12, Math.min(spot.left, width - tip.offsetWidth - 12)) + scrollX}px`;
+    tip.style.top = `${(below ? spot.bottom + 8 : spot.top - tip.offsetHeight - 8) + scrollY}px`;
+    tip.focus({ preventScroll: true });
+    tipOwner = button;
+    button.setAttribute("aria-expanded", "true");
+  }
+
+  /* Text that opens an explanation when pressed. */
+  function term(title, text, labels, shown = title) {
+    const button = make("button", { type: "button", className: "term", "aria-haspopup": "dialog", "aria-expanded": "false" }, shown);
+    button.addEventListener("pointerdown", () => { wasOpen = tipOwner === button ? button : null; });
+    button.addEventListener("click", () => { explain(button, title, text, labels); wasOpen = null; });
+    return button;
+  }
+
+  /* A trait, with a pop-out if we have an explanation for it. */
+  function traitItem(trait, before = "") {
+    const [text, labels] = glossary[trait] || [];
+    return text ? term(trait, text, labels, before + trait) : before + trait;
+  }
 
   function hint(text = HINT, warn = false) {
     $("hint").textContent = text;
@@ -127,12 +174,18 @@
     if (one) text = "We looked for games with as many of these as possible. Rarer ones count for more.";
     else if (!result.shared) text = "These games don't have much in common, so we looked for games that blend the most distinctive parts of each.";
 
-    const parts = [make("h2", {}, title), make("p", {}, text), listOf("traits", traits)];
-    if (!one) {
-      parts.push(make("details", {}, make("summary", {}, "How each game plays"),
-        ...chosen.map((game) => make("div", { className: "profile" }, make("strong", {}, game.name),
-          make("span", {}, engine.rankedTraits(game).join(" · "))))));
+    const parts = [make("h2", {}, title), make("p", {}, text), listOf("traits", traits.map((t) => traitItem(t)))];
+    if (traits.some((t) => glossary[t]?.[0])) {
+      parts.push(make("p", { className: "tip-hint" }, "New to board games? Press any underlined phrase to see what it means."));
     }
+    parts.push(make("details", {}, make("summary", {}, one ? "Everything we know about how it plays" : "How each game plays"),
+      ...chosen.map((game) => {
+        const all = engine.rankedTraits(game);
+        const labels = all.flatMap((t) => (glossary[t]?.[1]?.length ? [glossary[t][1].join(" / ")] : []));
+        const profile = make("div", { className: "profile" }, make("strong", {}, game.name), listOf("plain", all.map((t) => traitItem(t))));
+        if (labels.length) profile.append(make("p", { className: "labels" }, `BoardGameGeek's labels: ${labels.join(", ")}`));
+        return profile;
+      })));
     $("common").replaceChildren(...parts);
     $("common").hidden = !traits.length;
   }
@@ -145,9 +198,9 @@
     if (game.weight) {
       const bar = make("b");
       bar.style.width = `${Math.min(100, (game.weight / 5) * 100)}%`;
-      parts.push(make("div", { className: "weight" }, "Complexity", make("i", {}, bar), `${game.weight.toFixed(1)}/5`));
+      parts.push(make("div", { className: "weight" }, term("Complexity", COMPLEXITY), make("i", {}, bar), `${game.weight.toFixed(1)}/5`));
     }
-    parts.push(listOf("matched", matched.map((trait) => `✓ ${trait}`)), make("p", {}, reason));
+    parts.push(listOf("matched", matched.map((trait) => traitItem(trait, "✓ "))), make("p", {}, reason));
     if (game.id) {
       parts.push(make("a", { href: `https://boardgamegeek.com/boardgame/${game.id}`, target: "_blank", rel: "noopener",
         "aria-label": `${game.name} on BoardGameGeek (opens in a new tab)` }, "See it on BoardGameGeek ↗"));
