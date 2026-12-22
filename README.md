@@ -4,7 +4,7 @@ A free website that recommends board games by how they play.
 
 ## Where things stand
 
-The project folder is set up. The Stage 1 data script is written and tested with made-up data, but hasn't collected real game details yet (it's waiting for a BGG token). The matching engine works, using about 130 hand-tagged games as stand-in data. A test version of the website runs on the laptop. It isn't online yet.
+The project folder is set up. The Stage 1 data script has collected details for BGG's top 3,000 games. The matching engine works with them, and our phrase book turns BGG's labels into plain English. The test version of the website still uses about 130 of our own hand-tagged games until the wording is approved. It isn't online yet.
 
 The laptop needs two free programs, both already installed: Git (saves snapshots of the project) and Python 3.13 (runs the scripts).
 
@@ -16,7 +16,7 @@ The laptop needs two free programs, both already installed: Git (saves snapshots
 | `assets/` | Original artwork, including the brand guide `assets/brand/BRAND.md` (private, not in git) |
 | `scripts/` | Programs that run on the laptop to build the data |
 | `data/raw/` | BoardGameGeek downloads (private, not in git) |
-| `data/own/` | Our own game data, separate from BGG's |
+| `data/own/` | Our own game data and phrase book, separate from BGG's |
 | `data/profiles/` | Our own description of how each game plays |
 | `rulebooks/` | Rulebook PDFs (private, not in git) |
 | `summaries/` | Rules summaries (private, not in git) |
@@ -47,6 +47,19 @@ The result is `data/games.json`. You can stop with Ctrl+C at any time and run th
 To change the number of games, edit `NUMBER_OF_GAMES` near the top of `scripts/fetch_bgg.py`.
 
 To test the script without contacting BGG, run `python -m unittest discover tests`.
+
+## Changing the wording
+
+`data/own/phrases.csv` is the phrase book. It opens in Excel (keep it as a CSV file when you save). Each row has BGG's label, what visitors see, and what kind of trait it is:
+
+| Kind | Meaning | Effect on matching |
+| --- | --- | --- |
+| `mechanism` | How the game works | Strongest |
+| `theme` | What it's about | Medium |
+| `style` | What sort of game it is | Medium |
+| `detail` | A small rule, such as turn order | Weakest |
+
+Two labels with exactly the same phrase count as one trait, so only do that if they mean the same thing. Leave the phrase blank to ignore a label. BGG's own data file is never changed. The tests check for clashes and missing labels.
 
 ## Checking the recommendations
 

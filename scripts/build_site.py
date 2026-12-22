@@ -19,7 +19,7 @@ from recommender import BGG_FILE, ROOT, Recommender, load_bgg, load_own
 
 SITE_DATA = ROOT / "docs" / "data" / "games.js"
 EXPECTED = ROOT / "tests" / "engine_expected.js"
-SETTINGS = ("KIND_STRENGTH", "SHARED_BOOST", "WORST_MATCH_SHARE", "FOCUS_SHARE",
+SETTINGS = ("KIND_STRENGTH", "MINOR_KINDS", "SERIES_LIMIT", "SHARED_BOOST", "WORST_MATCH_SHARE", "FOCUS_SHARE",
             "SHARED_ENOUGH", "WEIGHT_PENALTY", "HEAVIER_PENALTY", "TIME_PENALTY",
             "LIGHT_UP_TO", "HEAVY_FROM")
 FILTERS = (
@@ -35,6 +35,7 @@ def pack(games, source):
     """Each trait is listed once and games refer to it by number, to save space."""
     traits = []
     numbers = {}
+    series = {}
     packed = []
     for game in games:
         for trait in game["traits"].items():
@@ -45,6 +46,8 @@ def pack(games, source):
             game["id"], game["name"], game["year"], game["min_players"], game["max_players"],
             game["playing_time"], game["weight"], [numbers[t] for t in game["traits"].items()],
         ])
+        if game["series"]:
+            packed[-1].append([series.setdefault(name, len(series)) for name in game["series"]])
     return {
         "source": source,
         "built": date.today().isoformat(),

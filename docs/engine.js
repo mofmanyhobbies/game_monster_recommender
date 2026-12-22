@@ -20,8 +20,8 @@ const GameEngine = (() => {
 
   /* Turn the packaged data back into games. traits is a Map of label to kind. */
   function unpack(data) {
-    return data.games.map(([id, name, year, minPlayers, maxPlayers, time, weight, traits]) => ({
-      id, name, year, minPlayers, maxPlayers, time, weight,
+    return data.games.map(([id, name, year, minPlayers, maxPlayers, time, weight, traits, series = []]) => ({
+      id, name, year, minPlayers, maxPlayers, time, weight, series,
       search: simplify(name),
       traits: new Map(traits.map((number) => data.traits[number])),
     }));
@@ -63,7 +63,7 @@ const GameEngine = (() => {
       const shared = [...first.traits.keys()].filter((t) => chosen.every((g) => g.traits.has(t)));
       const sharedValue = sum(shared.map((t) => value(first, t)));
       const typical = sum(chosen.flatMap((g) => [...g.traits.keys()].map((t) => value(g, t)))) / chosen.length;
-      const aboutPlay = shared.some((t) => first.traits.get(t) !== "theme");
+      const aboutPlay = shared.some((t) => !["theme", "detail"].includes(first.traits.get(t)));
       if (aboutPlay && sharedValue >= S.SHARED_ENOUGH * typical) return [true, rankedTraits(first, shared)];
       return [false, [...new Set(chosen.flatMap((g) => rankedTraits(g).slice(0, 2)))]];
     }
@@ -74,7 +74,7 @@ const GameEngine = (() => {
         const table = new Map();
         for (const [trait, kind] of game.traits) {
           const others = chosen.filter((g) => g.traits.has(trait)).length - 1;
-          const aboutPlay = kind !== "style" && kind !== "theme";
+          const aboutPlay = !S.MINOR_KINDS.includes(kind);
           const boost = others && (shared || aboutPlay) ? (S.SHARED_BOOST * others) / (chosen.length - 1) : 0;
           table.set(trait, value(game, trait) * (1 + boost));
         }
@@ -137,6 +137,19 @@ const GameEngine = (() => {
       return { matched, reason };
     }
 
+    /* The best picks, without letting one series fill the list. */
+    function limitSeries(sorted, count) {
+      const picks = [];
+      const used = new Map();
+      for (const pick of sorted) {
+        if (picks.length === count) break;
+        if (pick.game.series.some((s) => (used.get(s) || 0) >= S.SERIES_LIMIT)) continue;
+        for (const s of pick.game.series) used.set(s, (used.get(s) || 0) + 1);
+        picks.push(pick);
+      }
+      return picks;
+    }
+
     function passes(game, { players, maxTime, complexity }) {
       if (players) {
         const [fewest, most] = players;
@@ -156,12 +169,12 @@ const GameEngine = (() => {
       const [shared, ground] = commonGround(chosen);
       const tables = importance(chosen, shared);
       const ids = new Set(chosen.map((g) => g.id));
-      const picks = games
+      const scored = games
         .filter((g) => !ids.has(g.id) && passes(g, filters))
         .map((game) => ({ game, score: scoreGame(game, chosen, tables) }))
         .filter((pick) => pick.score > 0)
-        .sort((a, b) => b.score - a.score || byText(a.game.name, b.game.name))
-        .slice(0, count)
+        .sort((a, b) => b.score - a.score || byText(a.game.name, b.game.name));
+      const picks = limitSeries(scored, count)
         .map((pick) => ({ ...pick, ...explain(pick.game, chosen, tables) }));
       return { shared, commonGround: ground, picks };
     }

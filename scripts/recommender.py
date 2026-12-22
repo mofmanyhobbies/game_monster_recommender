@@ -14,6 +14,7 @@ own layer) has a small loader that turns it into the same format, so one can
 be swapped for another.
 """
 
+import csv
 import json
 import math
 import unicodedata
@@ -23,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BGG_FILE = ROOT / "data" / "games.json"
 OWN_FILE = ROOT / "data" / "own" / "games.json"
+PHRASES_FILE = ROOT / "data" / "own" / "phrases.csv"  # our wording for BGG's labels
 
 # ---------- Settings that change the results ----------
 KIND_STRENGTH = {
@@ -30,7 +32,9 @@ KIND_STRENGTH = {
     "mechanism": 1.0,   # how the game works
     "style": 0.5,       # what sort of game it is, such as "party fun"
     "theme": 0.6,       # what it's about, such as "nature"
+    "detail": 0.3,      # small rules, such as how turn order works
 }
+MINOR_KINDS = ("style", "theme", "detail")  # not enough to say two games play alike
 SHARED_BOOST = 3.0      # extra importance for traits your games share
 WORST_MATCH_SHARE = 0.65  # how much the least-reflected game decides the score
 FOCUS_SHARE = 0.2       # how much to favour games without lots of unrelated traits
@@ -38,6 +42,7 @@ SHARED_ENOUGH = 0.2     # how much must be shared to count as common ground
 WEIGHT_PENALTY = 0.08   # per complexity point outside your games' range
 HEAVIER_PENALTY = 0.08  # extra for more complex games, growing with the size of the jump
 TIME_PENALTY = 0.06     # each time the length doubles (or halves) outside it
+SERIES_LIMIT = 1        # most picks from one series, such as the Codenames games
 # ------------------------------------------------------
 
 LIGHT_UP_TO = 2.2       # complexity filter bands, as in the prototype
@@ -46,14 +51,36 @@ HEAVY_FROM = 3.3
 
 # ---------- Loading data into one common format ----------
 # Each game: id, name, year, min_players, max_players, playing_time, weight,
-# and traits as {label: kind}.
+# traits as {label: kind}, and series as a list of names.
 
-def load_bgg(path=BGG_FILE):
+NOT_A_SERIES = {"Game: Werewolf / Mafia"}  # many different games, not versions of one
+
+
+def load_phrases(path=PHRASES_FILE):
+    """Our phrase book: {BGG label: (what visitors see, kind)}.
+
+    Labels given the same phrase count as one trait. A blank phrase leaves the
+    label out. BGG's own data is never changed.
+    """
+    with open(path, encoding="utf-8-sig", newline="") as file:
+        return {row["BGG label"]: (row["What visitors see"].strip(), row["Kind"].strip())
+                for row in csv.DictReader(file)}
+
+
+def load_bgg(path=BGG_FILE, phrases=None):
+    phrases = load_phrases() if phrases is None else phrases
     games = []
     for record in json.loads(Path(path).read_text(encoding="utf-8"))["games"]:
-        traits = {name: "theme" for name in record["categories"]}
-        traits.update({name: "mechanism" for name in record["mechanics"]})
-        games.append(common_format(record, record["id"], traits))
+        labels = [(name, "mechanism") for name in record["mechanics"]]
+        labels += [(name, "theme") for name in record["categories"]]
+        traits = {}
+        for name, usual_kind in labels:
+            # A label BGG has added since is shown as it is.
+            phrase, kind = phrases.get(name, (name, usual_kind))
+            if phrase:
+                traits.setdefault(phrase, kind)
+        series = [name for name in record["families"] if name not in NOT_A_SERIES]
+        games.append(common_format(record, record["id"], traits, series))
     return games
 
 
@@ -67,9 +94,10 @@ def load_own(path=OWN_FILE):
     ]
 
 
-def common_format(record, game_id, traits):
+def common_format(record, game_id, traits, series=()):
     fields = ("name", "year", "min_players", "max_players", "playing_time", "weight")
-    return {"id": game_id, **{field: record[field] for field in fields}, "traits": traits}
+    return {"id": game_id, **{field: record[field] for field in fields},
+            "traits": traits, "series": list(series)}
 
 
 def simplify(title):
@@ -114,7 +142,7 @@ class Recommender:
         shared = [t for t in first["traits"] if all(t in g["traits"] for g in chosen)]
         shared_value = sum(self.value(first, t) for t in shared)
         typical = sum(self.value(g, t) for g in chosen for t in g["traits"]) / len(chosen)
-        about_play = any(first["traits"][t] != "theme" for t in shared)
+        about_play = any(first["traits"][t] not in ("theme", "detail") for t in shared)
         if about_play and shared_value >= SHARED_ENOUGH * typical:
             return True, self.ranked_traits(first, shared)
         blend = []
@@ -136,7 +164,7 @@ class Recommender:
             table = {}
             for trait in game["traits"]:
                 others = sum(trait in g["traits"] for g in chosen) - 1
-                about_play = game["traits"][trait] not in ("style", "theme")
+                about_play = game["traits"][trait] not in MINOR_KINDS
                 boost = 0
                 if others and (shared or about_play):
                     boost = SHARED_BOOST * others / (len(chosen) - 1)
@@ -187,7 +215,7 @@ class Recommender:
             "common_ground": ground,
             "picks": [
                 {"game": game, "score": round(score, 3), **self.explain(game, chosen, tables)}
-                for score, game in scored[:count]
+                for score, game in limit_series(scored, count)
             ],
         }
 
@@ -224,6 +252,18 @@ class Recommender:
         if missing:
             reason += f" Doesn't share anything with {join_words(missing)}."
         return {"matched": mentioned, "reason": reason}
+
+
+def limit_series(scored, count):
+    """The best picks, without letting one series fill the list."""
+    picks, used = [], Counter()
+    for score, game in scored:
+        if len(picks) == count:
+            break
+        if all(used[name] < SERIES_LIMIT for name in game["series"]):
+            used.update(game["series"])
+            picks.append((score, game))
+    return picks
 
 
 def outside_range(game, chosen, field, scale=float):

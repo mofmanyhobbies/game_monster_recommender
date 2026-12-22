@@ -279,6 +279,8 @@ def make_record(item, row):
         "mechanics": links("boardgamemechanic"),
         "categories": links("boardgamecategory"),
         "designers": links("boardgamedesigner"),
+        # Such as "Game: Codenames", which links all the versions of a game.
+        "families": [name for name in links("boardgamefamily") if name.startswith("Game: ")],
     }
 
 
@@ -293,7 +295,8 @@ def print_report(games, failed, names, out_of_date, skipped, wanted):
         print(f"  {names[game_id]} ({game_id}): {reason}")
     if len(failed) > 20:
         print(f"  ...and {len(failed) - 20} more")
-    gaps = {field: sum(g[field] in (None, []) for g in games) for field in (games[0] if games else {})}
+    gaps = {field: sum(g[field] in (None, []) for g in games) for field in (games[0] if games else {})
+            if field != "families"}  # most games aren't part of one
     gaps = {field: count for field, count in gaps.items() if count}
     print("Games with missing details:" if gaps else "No missing details.")
     for field, count in gaps.items():

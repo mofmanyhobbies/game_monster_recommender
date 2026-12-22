@@ -11,13 +11,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import recommender  # noqa: E402
-from recommender import Recommender, load_bgg, load_own, passes  # noqa: E402
+from recommender import Recommender, load_bgg, load_own, load_phrases, passes  # noqa: E402
 
 
-def game(name, traits, weight=2.0, time=30, players=(2, 4)):
+def game(name, traits, weight=2.0, time=30, players=(2, 4), series=()):
     kinds = {t: "theme" if t.startswith("theme") else "mechanism" for t in traits}
     return {"id": name, "name": name, "year": 2020, "min_players": players[0],
-            "max_players": players[1], "playing_time": time, "weight": weight, "traits": kinds}
+            "max_players": players[1], "playing_time": time, "weight": weight, "traits": kinds,
+            "series": list(series)}
 
 
 def names(result):
@@ -94,6 +95,17 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(len(result), 5)
         self.assertFalse({"G0", "G1"} & set(result))
 
+    def test_one_series_cannot_fill_the_list(self):
+        versions = [game(f"Version {i}", ["push"], series=["Same"]) for i in range(4)]
+        engine = self.engine(game("A", ["push"], series=["Same"]), *versions,
+                             game("Other", ["push"], weight=2.5))
+        self.assertEqual(names(self.search(engine, "A")), ["Version 0", "Other"])
+
+    def test_shared_detail_alone_is_not_common_ground(self):
+        a, b = game("A", ["push", "first player"]), game("B", ["puzzle", "first player"])
+        a["traits"]["first player"] = b["traits"]["first player"] = "detail"
+        self.assertFalse(self.search(self.engine(a, b), "A", "B")["shared"])
+
     def test_game_without_traits(self):
         engine = self.engine(game("Empty", []), game("A", ["push"]))
         self.assertEqual(names(self.search(engine, "Empty")), [])
@@ -117,21 +129,55 @@ class EngineTests(unittest.TestCase):
 
 
 class DataTests(unittest.TestCase):
-    def test_both_sources_give_the_same_format(self):
+    def load(self, **details):
         record = {"id": 7, "name": "X", "year": 2020, "min_players": 1, "max_players": 2,
                   "best_players": [], "playing_time": 30, "weight": 2.0, "rank": 1, "rating": 8.0,
                   "bayes_rating": 7.0, "mechanics": ["Dice Rolling"], "categories": ["Animals"],
-                  "designers": []}
+                  "designers": [], "families": [], **details}
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "games.json"
             path.write_text(json.dumps({"games": [record]}))
-            bgg = load_bgg(path)[0]
-        self.assertEqual(bgg["traits"], {"Animals": "theme", "Dice Rolling": "mechanism"})
+            return load_bgg(path)[0]
+
+    def test_both_sources_give_the_same_format(self):
+        bgg = self.load(families=["Game: X", "Game: Werewolf / Mafia"])
+        self.assertEqual(bgg["traits"], {"animal theme": "theme", "dice": "mechanism"})
+        self.assertEqual(bgg["series"], ["Game: X"])
         own = load_own()
         self.assertEqual(set(bgg), set(own[0]))
         self.assertEqual(len({g["id"] for g in own}), len(own))
         kinds = {kind for g in own for kind in g["traits"].values()}
         self.assertLessEqual(kinds, set(recommender.KIND_STRENGTH))
+
+
+    def test_duplicates_count_once_and_new_labels_still_work(self):
+        traits = self.load(mechanics=["Dice Rolling", "Deduction", "Brand New Thing"],
+                           categories=["Dice", "Deduction", "Print & Play", "New Theme"])["traits"]
+        self.assertEqual(traits, {"dice": "mechanism", "deduction": "mechanism",
+                                  "Brand New Thing": "mechanism", "New Theme": "theme"})
+
+    def test_phrase_book_has_no_clashes(self):
+        """Only labels that truly mean the same may share a phrase."""
+        same = {}
+        for label, (phrase, kind) in load_phrases().items():
+            if phrase:
+                self.assertIn(kind, recommender.KIND_STRENGTH, label)
+                same.setdefault(recommender.simplify(phrase), []).append((label, phrase, kind))
+        merged = {tuple(sorted(row[0] for row in rows)) for rows in same.values() if len(rows) > 1}
+        self.assertEqual(merged, {("Dice", "Dice Rolling"), ("Real-Time", "Real-time")})
+        for rows in same.values():
+            self.assertEqual(len({row[1:] for row in rows}), 1, rows)
+        # A phrase we also use for our own tags must be the same kind of trait.
+        ours = {t: kind for g in load_own() for t, kind in g["traits"].items()}
+        for phrase, kind in load_phrases().values():
+            self.assertEqual(ours.get(phrase, kind), kind, phrase)
+
+    def test_phrase_book_covers_every_bgg_label(self):
+        if not recommender.BGG_FILE.exists():
+            self.skipTest("BGG's data isn't on this computer")
+        records = json.loads(recommender.BGG_FILE.read_text(encoding="utf-8"))["games"]
+        labels = {name for r in records for name in r["mechanics"] + r["categories"]}
+        self.assertEqual(labels - set(load_phrases()), set())
 
 
 class BriefSearchTests(unittest.TestCase):

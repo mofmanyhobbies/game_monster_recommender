@@ -39,6 +39,8 @@ def game_xml(game_id):
       <link type="boardgamemechanic" id="1" value="Push Your Luck"/>
       <link type="boardgamecategory" id="2" value="Dice"/>
       <link type="boardgamedesigner" id="3" value="A. Designer"/>
+      <link type="boardgamefamily" id="4" value="Game: Example"/>
+      <link type="boardgamefamily" id="5" value="Theme: Cats"/>
       <statistics><ratings><averageweight value="2.5"/></ratings></statistics>
     </item>"""
 
@@ -110,6 +112,7 @@ class FetchTests(unittest.TestCase):
             "best_players": ["3"], "playing_time": None, "weight": 2.5, "rank": 1,
             "rating": 8.1, "bayes_rating": 7.5, "mechanics": ["Push Your Luck"],
             "categories": ["Dice"], "designers": ["A. Designer"],
+            "families": ["Game: Example"],
         })
         self.assertIn("playing_time: 1", self.report.getvalue())
 
