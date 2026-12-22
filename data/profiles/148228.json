@@ -1,0 +1,24 @@
+{
+  "id": 148228,
+  "name": "Splendor",
+  "turn": "You take gems, reserve a card or buy one. Each card you buy works as a permanent gem, so later cards cost less. Collecting enough of the right colours also attracts nobles, who are worth points.",
+  "traits": [
+    "engine building",
+    "building up your own display",
+    "drafting from a shared display",
+    "contracts to fulfil",
+    "set collection",
+    "a race to finish first"
+  ],
+  "key_decision": "Buy cheap cards to make later ones easier, or save up for one that scores?",
+  "tension": "Everyone can see what you're saving for, and might take or reserve it first.",
+  "interaction": 2,
+  "luck_vs_skill": 4,
+  "downtime": 2,
+  "ending": "When someone reaches 15 points, everyone finishes the same number of turns.",
+  "scoring": "Points from cards and nobles. The highest total wins.",
+  "confidence": "high",
+  "notes": "None of the new traits fit. Your cards give discounts, but one action doesn't set off another, which is the main difference from Gizmos.",
+  "rulebook": "Space Cowboys (2024)",
+  "approved": false
+}

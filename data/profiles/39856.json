@@ -1,0 +1,24 @@
+{
+  "id": 39856,
+  "name": "Dixit",
+  "turn": "One player gives a clue about a picture card in their hand. Everyone else secretly adds a card of their own that fits the clue. The cards are mixed and laid out, and the others vote for the one they think is the original.",
+  "traits": [
+    "giving clues",
+    "clues only some players should get",
+    "interpreting pictures",
+    "voting",
+    "choosing actions at the same time",
+    "party fun"
+  ],
+  "key_decision": "How do you give a clue that some people will get, but not everyone?",
+  "tension": "If everyone guesses your card, or nobody does, you score nothing.",
+  "interaction": 5,
+  "luck_vs_skill": 3,
+  "downtime": 1,
+  "ending": "At the end of the turn in which someone reaches 30 points.",
+  "scoring": "Points for a clue that only some players get, for guessing correctly, and for each vote your own card attracts. The highest total wins.",
+  "confidence": "high",
+  "notes": "BGG lists storytelling, but a clue can be a single word, so I left it out. It also lists singing, which is allowed for a clue but not needed.",
+  "rulebook": "Libellud (2021)",
+  "approved": false
+}

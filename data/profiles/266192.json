@@ -1,0 +1,28 @@
+{
+  "id": 266192,
+  "name": "Wingspan",
+  "turn": "You do one of four things: play a bird card, gather food, lay eggs or draw more cards. Birds live in three habitats, and each time you use a habitat, the birds already there can give you extras.",
+  "traits": [
+    "engine building",
+    "building up your own display",
+    "setting off chain reactions",
+    "a secret goal of your own",
+    "planning a sequence of actions",
+    "drafting from a shared display",
+    "hand management",
+    "set collection",
+    "dice",
+    "solo play"
+  ],
+  "key_decision": "Do you add another bird now, or use a habitat for what its birds already give you?",
+  "tension": "You get fewer turns each round, so your birds need to be doing more of the work by the end.",
+  "interaction": 2,
+  "luck_vs_skill": 4,
+  "downtime": 3,
+  "ending": "After four rounds.",
+  "scoring": "Points for birds, eggs, stored food, tucked cards, round goals and your bonus cards. The highest total wins.",
+  "confidence": "high",
+  "notes": "Your bonus card is the secret goal, though the round goals are shared by everyone. The dice only decide which food is available, so they matter less than the tag suggests.",
+  "rulebook": "Stonemaier Games, 2023 printing",
+  "approved": false
+}

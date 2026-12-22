@@ -1,0 +1,23 @@
+{
+  "id": 246192,
+  "name": "Gizmos",
+  "turn": "You save a card for later, pick an energy marble, build a card, or search a deck for something better. Each card you build adds a bonus to one of those actions, so one action can set off several more.",
+  "traits": [
+    "engine building",
+    "setting off chain reactions",
+    "building up your own display",
+    "drafting from a shared display",
+    "a race to finish first"
+  ],
+  "key_decision": "Which card will set off the most bonuses with what you've already built?",
+  "tension": "You want time to build a great machine, but someone else may end the game before it pays off.",
+  "interaction": 2,
+  "luck_vs_skill": 4,
+  "downtime": 2,
+  "ending": "When someone builds their 16th card or their fourth from the top level, everyone finishes the same number of turns.",
+  "scoring": "Points on your cards, plus any point tokens earned along the way. The highest total wins.",
+  "confidence": "high",
+  "notes": "This is the clearest example of chain reactions in the pilot. I left out BGG's contracts tag because you're only paying for cards, not completing orders.",
+  "rulebook": "CMON, 2nd edition",
+  "approved": false
+}

@@ -1,0 +1,24 @@
+{
+  "id": 178900,
+  "name": "Codenames",
+  "turn": "One player on each team gives a one-word clue and a number, hoping to link several words on the table. Their teammates guess which words are meant. A wrong guess ends the turn, and one word loses the game on the spot.",
+  "traits": [
+    "team play",
+    "giving clues",
+    "limits on what you can say",
+    "word play",
+    "deduction",
+    "roles that know different things"
+  ],
+  "key_decision": "How many words can one clue safely cover, and is the last guess worth it?",
+  "tension": "A clue that links more words gets you ahead, but it's easier for your team to guess wrong.",
+  "interaction": 4,
+  "luck_vs_skill": 4,
+  "downtime": 3,
+  "ending": "When all of one team's words have been found, or someone guesses the assassin.",
+  "scoring": "There are no points. The first team to have all its words found wins, and a team that guesses the assassin loses.",
+  "confidence": "high",
+  "notes": "Teams can stop guessing when they like, but I left out stop or risk it all because the game is about clues, not odds. I also left out BGG's memory tag, as the words stay on show.",
+  "rulebook": "Czech Games Edition (2025)",
+  "approved": false
+}

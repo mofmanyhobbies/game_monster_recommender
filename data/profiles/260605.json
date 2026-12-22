@@ -1,0 +1,22 @@
+{
+  "id": 260605,
+  "name": "Camel Up (Second Edition)",
+  "turn": "You take a betting ticket, place a tile that nudges camels forwards or back, bet on the overall winner or loser, or roll a die to move a camel. Camels that land together stack up and carry each other along.",
+  "traits": [
+    "betting and bluffing",
+    "dice",
+    "moving along tracks",
+    "keeping track of what's left"
+  ],
+  "key_decision": "Bet early for a bigger payout, or wait until you can see who's likely to win?",
+  "tension": "Each camel's die only comes out once per leg, so the odds get clearer while the best tickets disappear.",
+  "interaction": 3,
+  "luck_vs_skill": 2,
+  "downtime": 1,
+  "ending": "As soon as any camel crosses the finish line.",
+  "scoring": "Correct bets earn money, and earlier ones usually pay more. Wrong ones cost a little. The most money wins.",
+  "confidence": "high",
+  "notes": "The camels don't belong to anyone. BGG's roll-and-move tag suggests you move your own piece, so I left it out. Bets on the final result are secret, but there's no real bluffing.",
+  "rulebook": "Lookout Games, English rules (2024)",
+  "approved": false
+}

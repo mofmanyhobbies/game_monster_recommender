@@ -1,0 +1,27 @@
+{
+  "id": 162886,
+  "name": "Spirit Island",
+  "turn": "Everyone plays a spirit defending an island together. You all choose and play power cards at the same time, some that work quickly and some that work after the invaders have acted. The invaders then attack, build and explore by following their own cards.",
+  "traits": [
+    "co-operative play",
+    "enemies run by the game",
+    "powers that grow as you play",
+    "different powers for each player",
+    "choosing actions at the same time",
+    "playing actions and taking them back",
+    "hand management",
+    "symbols that build combos",
+    "solo play"
+  ],
+  "key_decision": "Which lands do you save this turn, and which do you have to let go?",
+  "tension": "You can see where the invaders will strike next, but your strongest powers may come too late to stop them.",
+  "interaction": 4,
+  "luck_vs_skill": 5,
+  "downtime": 2,
+  "ending": "You win together by clearing or scaring off the invaders. You lose if the land is too damaged, a spirit is wiped out or the invaders' cards run out.",
+  "scoring": "There are no points. Everyone wins or loses together, and winning gets easier as you frighten the invaders more.",
+  "confidence": "high",
+  "notes": "The interaction score is for working together, as you can't attack each other. I left out BGG's area control and territory building because players aren't competing for land.",
+  "rulebook": "Greater Than Games (2016-2018)",
+  "approved": false
+}
