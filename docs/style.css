@@ -60,19 +60,20 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 #status { color: var(--soft); margin: 0 0 16px; min-height: 1.55em; scroll-margin-top: 12px; }
 #common { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--teal); border-radius: 16px; padding: 18px 20px; margin: 0 0 28px; }
 #common h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.2; }
-#common p { margin: 0 0 12px; }
-#common details { margin-top: 12px; font-size: 14px; }
+#common > p { margin: 0 0 12px; }
+#common > details { margin-top: 12px; font-size: 14px; }
 #common summary { cursor: pointer; font-weight: 500; padding: 6px 0; }
 .traits { align-items: baseline; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .traits li { background: var(--teal); color: var(--on-splash); border-radius: 999px; padding: 5px 12px; font-weight: 500; font-size: 14px; }
-#common h3 { margin: 16px 0 8px; font-size: 16px; }
+#common > h3 { margin: 16px 0 8px; font-size: 16px; }
 .standout li { background: none; border: 2px solid var(--teal); color: inherit; }
 .standout small { color: var(--soft); font-weight: 400; }
-.profile { border-top: 1px solid var(--line); padding: 8px 0; }
-.profile p { margin: 4px 0 0 !important; }
-.labels { color: var(--soft); font-size: 13px; }
-.plain { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; margin: 0; padding: 0; list-style: none; }
-#common .tip-hint { margin: 12px 0 0; font-size: 14px; color: var(--soft); }
+.compare { margin-top: 12px; font-size: 16px; }
+.compare .card { background: var(--bg); }
+.matched .other { background: none; box-shadow: inset 0 0 0 1px light-dark(#6f9a96, #4f7a78); color: inherit; }
+#common .labels { margin-top: auto; color: var(--soft); font-size: 13px; }
+#common .labels p { margin: 0; }
+#common > .tip-hint { margin: 12px 0 0; font-size: 14px; color: var(--soft); }
 
 /* ---------- Pop-out explanations ---------- */
 .term { border: 0; padding: 2px 0; margin: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }

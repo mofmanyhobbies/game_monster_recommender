@@ -230,28 +230,44 @@
       parts.push(make("p", { className: "tip-hint" }, "New to board games? Press any underlined phrase to see what it means."));
     }
     parts.push(make("details", {}, make("summary", {}, one ? "Everything we know about how it plays" : "How each game plays"),
-      ...chosen.map((game) => {
-        const all = engine.rankedTraits(game);
-        const labels = all.flatMap((t) => (glossary[t]?.[1]?.length ? [glossary[t][1].join(" / ")] : []));
-        const profile = make("div", { className: "profile" }, make("strong", {}, game.name), listOf("plain", all.map((t) => traitItem(t))));
-        if (labels.length) profile.append(make("p", { className: "labels" }, `BoardGameGeek's labels: ${labels.join(", ")}`));
-        return profile;
-      })));
+      make("div", { className: "results compare" }, ...chosen.map(chosenTile))));
     $("common").replaceChildren(...parts);
     $("common").hidden = !traits.length && !standout.length;
   }
 
-  function card({ game, matched, reason }, i) {
+  /* Title, players, time and complexity, used on every tile. */
+  function basics(game) {
     const heading = make("h3", {}, game.name);
     if (game.year) heading.append(" ", make("span", {}, `(${game.year})`));
     const facts = [range(game.minPlayers, game.maxPlayers, "player"), game.time ? `${game.time} min` : ""];
-    const parts = [make("span", { className: "rank" }, `#${i + 1}`), heading, listOf("meta", facts.filter(Boolean))];
+    const parts = [heading, listOf("meta", facts.filter(Boolean))];
     if (game.weight) {
       const bar = make("b");
       bar.style.width = `${Math.min(100, (game.weight / 5) * 100)}%`;
       parts.push(make("div", { className: "weight" }, term("Complexity", COMPLEXITY), make("i", {}, bar), `${game.weight.toFixed(1)}/5`));
     }
-    parts.push(listOf("matched", matched.map((trait) => traitItem(trait, "✓ "))), make("p", {}, reason));
+    return parts;
+  }
+
+  /* One of the visitor's own games, for comparing with the recommendations.
+     Traits all their games share come first, with a tick. */
+  function chosenTile(game) {
+    const all = engine.rankedTraits(game);
+    const shared = chosen.length > 1 ? all.filter((t) => chosen.every((g) => g.traits.has(t))) : [];
+    const rest = all.filter((t) => !shared.includes(t));
+    const tags = listOf("matched", [...shared.map((t) => traitItem(t, "✓ ")), ...rest.map((t) => traitItem(t))]);
+    [...tags.children].slice(shared.length).forEach((item) => item.classList.add("other"));
+    const parts = [...basics(game), tags];
+    const labels = all.flatMap((t) => (glossary[t]?.[1]?.length ? [glossary[t][1].join(" / ")] : []));
+    if (labels.length) {
+      parts.push(make("details", { className: "labels" }, make("summary", {}, "BoardGameGeek's labels"), make("p", {}, labels.join(", "))));
+    }
+    return make("article", { className: "card" }, ...parts);
+  }
+
+  function card({ game, matched, reason }, i) {
+    const parts = [make("span", { className: "rank" }, `#${i + 1}`), ...basics(game),
+      listOf("matched", matched.map((trait) => traitItem(trait, "✓ "))), make("p", {}, reason)];
     if (game.id) {
       parts.push(make("a", { href: `https://boardgamegeek.com/boardgame/${game.id}`, target: "_blank", rel: "noopener",
         "aria-label": `${game.name} on BoardGameGeek (opens in a new tab)` }, "See it on BoardGameGeek ↗"));
