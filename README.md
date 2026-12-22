@@ -75,7 +75,7 @@ Once a profile is marked `"approved": true`, its rulebook traits (the yellow one
 
 ## Main features
 
-`data/own/main_features.csv` lists the two to four things that each game we've read is really about. They count double when finding matches, so a game is compared on what matters most in it. Separate them with semicolons, use only tags the game already has, and put `yes` in the "Approved" column to switch a row on. Then run `python scripts/build_site.py`.
+`data/own/main_features.csv` lists the two to four things that a game is really about. The "Based on" column says whether we took them from its rulebook or from general knowledge. They count double when finding matches, so a game is compared on what matters most in it. Separate them with semicolons, use only tags the game already has, and put `yes` in the "Approved" column to switch a row on. Then run `python scripts/build_site.py`.
 
 ## Checking the recommendations
 
