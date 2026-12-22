@@ -53,6 +53,11 @@ HEAVY_FROM = 3.3
 # Each game: id, name, year, min_players, max_players, playing_time, weight,
 # traits as {label: kind}, and series as a list of names.
 
+# Listed by BGG as games, but not something you can buy and play by itself.
+LEFT_OUT = {
+    15985,  # Blood Bowl: Living Rulebook
+    345976,  # System Gateway (fan expansion for Android: Netrunner)
+}
 NOT_A_SERIES = {"Game: Werewolf / Mafia"}  # many different games, not versions of one
 
 
@@ -75,6 +80,8 @@ def load_bgg(path=BGG_FILE, phrases=None):
     phrases = load_phrases() if phrases is None else phrases
     games = []
     for record in json.loads(Path(path).read_text(encoding="utf-8"))["games"]:
+        if record["id"] in LEFT_OUT:
+            continue
         labels = [(name, "mechanism") for name in record["mechanics"]]
         labels += [(name, "theme") for name in record["categories"]]
         traits = {}

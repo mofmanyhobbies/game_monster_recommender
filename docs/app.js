@@ -82,6 +82,30 @@
     $("hint").classList.toggle("warn", warn);
   }
 
+  /* ---------- Expansions in the search box ---------- */
+  // Each expansion once, with its best-ranked base game.
+  const expansionIndex = new Map();
+  for (const game of engine.games) {
+    for (const [id, name, year] of window.EXPANSIONS?.[game.id] || []) {
+      if (!expansionIndex.has(id)) expansionIndex.set(id, { game, name, year, search: GameEngine.simplify(name) });
+    }
+  }
+
+  function findExpansions(text) {
+    const wanted = GameEngine.simplify(text);
+    if (wanted.length < 3) return [];
+    return [...expansionIndex.values()].filter((e) => e.search.includes(wanted))
+      .sort((a, b) => (b.search === wanted) - (a.search === wanted) || b.search.startsWith(wanted) - a.search.startsWith(wanted));
+  }
+
+  /* For an expansion we don't know: "Catan: Something" probably belongs to Catan. */
+  function likelyBase(text) {
+    const typed = text.toLowerCase();
+    if (!/[:–-]|expansion/.test(typed)) return null;
+    return engine.games.filter((g) => g.name.length > 3 && typed.startsWith(g.name.toLowerCase())
+      && /^[\s:–-]/.test(typed.slice(g.name.length))).sort((a, b) => b.name.length - a.name.length)[0];
+  }
+
   /* ---------- Search box ---------- */
   function closeList() {
     list.replaceChildren();
@@ -100,27 +124,34 @@
   }
 
   function openList() {
-    suggestions = engine.suggest(box.value, 8, new Set(chosen.map((g) => g.id)));
-    list.replaceChildren(...suggestions.map((game, i) =>
+    suggestions = [
+      ...engine.suggest(box.value, 8, new Set(chosen.map((g) => g.id))).map((game) => ({ game })),
+      ...findExpansions(box.value).map(({ game, name }) => ({ game, expansion: name })),
+    ].slice(0, 8);
+    list.replaceChildren(...suggestions.map(({ game, expansion }, i) =>
       make("li", { id: `option${i}`, role: "option", "aria-selected": "false" },
-        `${game.name} `, make("small", {}, game.year ? String(game.year) : ""))));
+        `${expansion || game.name} `, make("small", {}, expansion ? `expansion for ${game.name}` : String(game.year || "")))));
     highlight(-1);
     box.setAttribute("aria-expanded", String(suggestions.length > 0));
   }
 
   /* ---------- Chosen games ---------- */
-  function addGame(game) {
-    if (chosen.length >= MOST_GAMES) {
+  function addGame(game, expansion) {
+    const already = chosen.includes(game);
+    if (!already && chosen.length >= MOST_GAMES) {
       hint(`You can add up to ${MOST_GAMES} games. Remove one to add another.`, true);
       return false;
     }
-    if (!chosen.includes(game)) chosen.push(game);
+    if (!already) chosen.push(game);
     box.value = "";
     closeList();
-    hint();
+    if (expansion) hint(`${expansion} is an expansion for ${game.name}, ${already ? "which is already on your list" : `so we've added ${game.name}`}.`);
+    else hint();
     showChosen();
     return true;
   }
+
+  const addSuggestion = ({ game, expansion }) => addGame(game, expansion);
 
   /* Adds what's typed, if it can only mean one game. */
   function addTyped() {
@@ -128,11 +159,17 @@
     if (!text) return true;
     const matches = engine.suggest(text, 2);
     const exact = matches[0]?.search === GameEngine.simplify(text);
-    if (exact || matches.length === 1) return addGame(matches[0]);
-    if (matches.length) {
+    const expansions = findExpansions(text);
+    const exactExpansion = expansions[0]?.search === GameEngine.simplify(text);
+    if (exact || (matches.length === 1 && !expansions.length)) return addGame(matches[0]);
+    if (exactExpansion || (!matches.length && expansions.length === 1)) return addGame(expansions[0].game, expansions[0].name);
+    if (matches.length || expansions.length) {
       openList();
       hint(`More than one game matches "${text}". Pick one from the list.`, true);
-    } else hint(`We don't have "${text}" yet. Check the spelling or try another game.`, true);
+    } else {
+      const base = likelyBase(text);
+      hint(`We don't have "${text}" yet. ${base ? `If it's an expansion, try ${base.name} instead.` : "Check the spelling or try another game."}`, true);
+    }
     return false;
   }
 
@@ -263,7 +300,7 @@
     else if (event.key === "ArrowUp" && last >= 0) highlight(highlighted > 0 ? highlighted - 1 : last);
     else if (event.key === "Escape") closeList();
     else if (event.key === "Enter" && box.value.trim()) {
-      if (highlighted >= 0) addGame(suggestions[highlighted]);
+      if (highlighted >= 0) addSuggestion(suggestions[highlighted]);
       else addTyped();
     } else return;
     event.preventDefault();
@@ -271,7 +308,7 @@
   list.addEventListener("mousedown", (event) => {
     event.preventDefault(); // keeps the cursor in the search box
     const item = event.target.closest("li");
-    if (item) addGame(suggestions[[...list.children].indexOf(item)]);
+    if (item) addSuggestion(suggestions[[...list.children].indexOf(item)]);
   });
   $("addBtn").addEventListener("click", () => { box.focus(); addTyped(); });
   $("form").addEventListener("submit", (event) => {

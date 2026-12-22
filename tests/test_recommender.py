@@ -155,6 +155,10 @@ class DataTests(unittest.TestCase):
         self.assertLessEqual(kinds, set(recommender.KIND_STRENGTH))
 
 
+    def test_left_out_games_are_not_loaded(self):
+        with self.assertRaises(IndexError):
+            self.load(id=next(iter(recommender.LEFT_OUT)))
+
     def test_duplicates_count_once_and_new_labels_still_work(self):
         traits = self.load(mechanics=["Dice Rolling", "Deduction", "Brand New Thing"],
                            categories=["Dice", "Deduction", "Print & Play", "New Theme"])["traits"]
