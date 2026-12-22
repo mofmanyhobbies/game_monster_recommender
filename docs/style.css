@@ -129,6 +129,8 @@ main.wrap { padding-top: 24px; padding-bottom: 30px; }
 .links span { color: var(--soft); }
 .more .more-note { margin: 18px 0 0; font-size: 13px; color: var(--soft); }
 .empty { grid-column: 1 / -1; border: 2px dashed var(--line); border-radius: 16px; padding: 28px; text-align: center; color: var(--soft); }
+.browse { margin: 28px 0 0; text-align: center; }
+.browse a { color: light-dark(#0b5a60, #5fe3d6); font-weight: 500; }
 footer { font-size: 13px; color: var(--soft); padding-bottom: 40px !important; }
 footer p { margin: 0 0 6px; }
 .bgg { display: inline-block; margin: 0 0 12px; }

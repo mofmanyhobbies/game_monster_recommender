@@ -126,7 +126,7 @@ After changing `docs/collection.js`, open `tests/collection_check.html`. It shou
 
 A game only gets a page if its matches are strong and share plenty with it, or if they're reasonable and we've read its rulebook. Sharing at least four ways of playing with every match counts too, so popular games with lots of tags aren't left out. If two versions of a game would have nearly the same page, only the higher-ranked one gets it. To see a page for any other game, add its title in quotes: `python scripts/build_pages.py "Catan"`. The next full run removes it again if it doesn't qualify.
 
-The pages aren't published yet, so `docs/games-like/` and `docs/sitemap.xml` are deliberately not in git.
+The pages are published with the rest of the site, so commit `docs/games-like/` and `docs/sitemap.xml` after each full run.
 
 ## Safety checks
 
