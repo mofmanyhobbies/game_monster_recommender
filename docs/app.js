@@ -187,6 +187,102 @@
     $("goBtn").disabled = !chosen.length;
   }
 
+  /* ---------- BGG collection ---------- */
+  let mine = new Map();   // the visitor's collection by BGG number, once imported
+  let mixes = [];         // favourites still to be used as a starting point
+
+  function isHidden(id) {
+    const item = mine.get(id);
+    return Boolean(item && ((item.owned && $("hideOwned").checked) || (item.other && $("hideOther").checked)));
+  }
+
+  function note(text = "", warn = false) {
+    $("importNote").textContent = text;
+    $("importNote").classList.toggle("warn", warn);
+  }
+
+  function favouriteGames() {
+    return Collection.favourites([...mine.values()].filter((item) => engine.byId.has(item.id)));
+  }
+
+  function useCollection(found) {
+    mine = new Map((found || []).map((item) => [item.id, item]));
+    mixes = [];
+    $("importBox").hidden = Boolean(found);
+    $("importedBox").hidden = !found;
+    if (found) {
+      const games = found.filter((item) => !item.expansion);
+      const owned = games.filter((item) => item.owned);
+      const known = owned.filter((item) => engine.byId.has(item.id));
+      const count = (list, word) => `${list.length.toLocaleString("en-GB")} ${word}${list.length === 1 ? "" : "s"}`;
+      const extras = found.length > games.length ? ` and ${count(found.filter((item) => item.expansion), "expansion")}` : "";
+      $("importSummary").textContent = `We read ${count(games, "game")}${extras}. You own ${count(owned, "game")}, and we have details for ${known.length.toLocaleString("en-GB")} of them.`;
+      $("hideOtherLabel").hidden = !found.some((item) => item.other);
+      $("favouritesBtn").disabled = !favouriteGames().length;
+      note($("favouritesBtn").disabled ? "To use your favourites, rate some games 7 or more on BGG and import a new file." : "");
+    }
+    if (showingResults && chosen.length) showResults();
+  }
+
+  async function importFile() {
+    const file = $("importFile").files[0];
+    $("importFile").value = ""; // so the same file can be picked again
+    if (!file) return;
+    try {
+      if (file.size > 20e6) throw new Error("That file is too big to be a BGG collection.");
+      useCollection(Collection.parse(await file.text()));
+      $("favouritesBtn").focus();
+    } catch (error) { note(error.message, true); }
+  }
+
+  /* One favourite and the two others most like it. A few similar games give much
+     better matches than a big mixture. Each press starts from another favourite,
+     working down from the highest rated. */
+  function useFavourites() {
+    const favourites = favouriteGames();
+    if (!mixes.length) {
+      mixes = favourites.map((item) => ({ ...item, order: Math.random() }))
+        .sort((a, b) => b.rating - a.rating || a.order - b.order);
+    }
+    const start = engine.byId.get(mixes.shift().id);
+    const ids = new Set(favourites.map((item) => item.id));
+    const alike = engine.recommend([start], { count: 2, allow: (game) => ids.has(game.id) }).picks;
+    mixes = mixes.filter((item) => !alike.some((pick) => pick.game.id === item.id)); // for more variety
+    chosen.splice(0, chosen.length, start, ...alike.map((pick) => pick.game));
+    box.value = "";
+    hint();
+    showChosen();
+    note(favourites.length > 1 ? "Press it again to start from a different favourite." : "");
+    showResults();
+    scrollToResults();
+  }
+
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", importFile);
+  $("favouritesBtn").addEventListener("click", useFavourites);
+  for (const id of ["hideOwned", "hideOther"]) {
+    $(id).addEventListener("change", () => { if (showingResults && chosen.length) showResults(); });
+  }
+  $("remember").addEventListener("change", () => {
+    if (!$("remember").checked) {
+      Collection.forget();
+      note("We won't remember it. It will be gone when you close this page.");
+    } else if (Collection.save([...mine.values()])) note("Remembered on this device.");
+    else {
+      $("remember").checked = false;
+      note("Your browser wouldn't let us save it.", true);
+    }
+  });
+  $("forgetBtn").addEventListener("click", () => {
+    Collection.forget();
+    $("remember").checked = false;
+    $("hideOwned").checked = true;
+    $("hideOther").checked = false;
+    useCollection(null);
+    note("Your collection has been forgotten.");
+    $("importBtn").focus();
+  });
+
   /* ---------- Results ---------- */
   function readFilters() {
     const players = $("fPlayers").value;
@@ -195,6 +291,7 @@
       maxTime: Number($("fTime").value) || null,
       complexity: $("fWeight").value || null,
       count: Number($("fCount").value),
+      allow: (game) => !isHidden(game.id),
     };
   }
 
@@ -275,7 +372,7 @@
 
   /* Expansions and other versions of the chosen games. */
   function showMore() {
-    const listed = new Set(chosen.map((g) => g.id));
+    const listed = new Set([...chosen.map((g) => g.id), ...[...mine.keys()].filter(isHidden)]);
     const links = (games) => games.map(({ id, name, year }) => {
       listed.add(id);
       return make("span", {}, bggLink(id, name), year ? ` (${year})` : "");
@@ -283,7 +380,8 @@
     const blocks = [];
     let anyExpansions = false;
     for (const game of chosen) {
-      const expansions = (window.EXPANSIONS?.[game.id] || []).map(([id, name, year]) => ({ id, name, year }));
+      const expansions = (window.EXPANSIONS?.[game.id] || []).map(([id, name, year]) => ({ id, name, year }))
+        .filter(({ id }) => !isHidden(id));
       const relatives = engine.relatives(game).filter((g) => !listed.has(g.id)).slice(0, RELATIVES_SHOWN);
       const parts = [];
       anyExpansions ||= expansions.length > 0;
@@ -311,8 +409,13 @@
     showCommon(result);
     $("status").textContent = total ? `${total} ${total === 1 ? "game" : "games"} like ${names}` : `No matches for ${names}`;
     $("results").replaceChildren(...(total ? result.picks.map(card)
-      : [make("div", { className: "empty" }, "Nothing matches with those filters. Try loosening the players, time or complexity.")]));
+      : [make("div", { className: "empty" }, `Nothing matches with those filters. Try loosening the players, time or complexity${mine.size ? ", or showing games you own" : ""}.`)]));
     showMore();
+  }
+
+  function scrollToResults() {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("status").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   }
 
   /* ---------- Wiring it up ---------- */
@@ -339,8 +442,7 @@
     event.preventDefault();
     if (!addTyped() || !chosen.length) return;
     showResults();
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    $("status").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    scrollToResults();
   });
   for (const id of ["fPlayers", "fTime", "fWeight", "fCount"]) {
     $(id).addEventListener("change", () => { if (showingResults && chosen.length) showResults(); });
@@ -352,4 +454,9 @@
     $("bgg").hidden = false; // BGG requires its logo wherever its data is used
   } else $("source").textContent = `Test version covering ${amount} games. Play times and complexity are approximate.`;
   hint();
+  const remembered = Collection.load();
+  if (remembered) {
+    $("remember").checked = true;
+    useCollection(remembered);
+  }
 })();

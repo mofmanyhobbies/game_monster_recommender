@@ -96,6 +96,7 @@ After changing the game data or the matching settings, run `python scripts/build
 | `docs/style.css` | Colours and layout |
 | `docs/app.js` | Search box, filters and results |
 | `docs/engine.js` | The matching engine, running in the visitor's browser |
+| `docs/collection.js` | Reads a visitor's BGG collection file, in their browser |
 | `docs/img/` | Logo and icons, copied unchanged from `assets/brand/`, plus the "Powered by BGG" logo BGG requires |
 | `docs/site.webmanifest` | Name and icons used when someone adds the site to their phone's home screen |
 | `docs/data/expansions.js` | Up to five expansions for each game. Made by the script, so don't edit it |
@@ -103,11 +104,20 @@ After changing the game data or the matching settings, run `python scripts/build
 
 The matching method exists twice: in `scripts/recommender.py` and `docs/engine.js`. To check they agree, run the build script and open `tests/engine_check.html`. It should say PASS.
 
+## Collection import
+
+Visitors can import the collection file they download from BGG. Their browser reads it and nothing is uploaded. The site keeps only each item's BGG number, rating, and whether it's owned, on a wishlist or an expansion.
+
+"Recommend from my favourites" starts from one game rated 8 or more and adds the two other favourites most like it, because a few similar games give better matches than a big mixture. Each press starts from a different favourite. If fewer than three games are rated 8 or more, it uses those rated 7 or more.
+
+After changing `docs/collection.js`, open `tests/collection_check.html`. It should say PASS. Keep your own collection file in `data/raw/`, which never goes into git.
+
 ## Safety checks
 
 Run `python -m unittest discover tests` before each upload. As well as testing the scripts, it checks that:
 
-- the page only loads our own files, and never sends or stores what visitors type
+- the page only loads our own files, and never sends what visitors type or import
+- a visitor's collection is only stored on their device, and only if they tick the box
 - game names are always shown as plain text, so they can't run as code
 - no private files or BGG token have been added to git
 

@@ -186,12 +186,13 @@ const GameEngine = (() => {
       return true;
     }
 
-    function recommend(chosen, { count = 8, ...filters } = {}) {
+    /* allow is an optional extra test, such as leaving out games the visitor owns. */
+    function recommend(chosen, { count = 8, allow = () => true, ...filters } = {}) {
       const [shared, ground] = commonGround(chosen);
       const tables = importance(chosen, shared);
       const ids = new Set(chosen.map((g) => g.id));
       const scored = games
-        .filter((g) => !ids.has(g.id) && passes(g, filters))
+        .filter((g) => !ids.has(g.id) && passes(g, filters) && allow(g))
         .map((game) => ({ game, score: scoreGame(game, chosen, tables) }))
         .filter((pick) => pick.score > 0)
         .sort((a, b) => b.score - a.score || byText(a.game.name, b.game.name));

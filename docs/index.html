@@ -49,6 +49,32 @@
         <label>How many<select id="fCount"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select></label>
       </div>
       <button class="btn go" type="submit" id="goBtn" disabled>Recommend games</button>
+      <section class="mine" aria-label="Your BGG collection">
+        <div id="importBox">
+          <button class="btn add" type="button" id="importBtn">Import my BGG collection</button>
+          <p>Leave out games you own and get ideas from your favourites. Your file never leaves your browser.</p>
+          <details>
+            <summary>How do I get my file?</summary>
+            <ol>
+              <li>Log in to BoardGameGeek and open your board game collection.</li>
+              <li>Choose the option to download it as a CSV file (a simple spreadsheet).</li>
+              <li>Come back here and import that file.</li>
+            </ol>
+          </details>
+        </div>
+        <div id="importedBox" hidden>
+          <p id="importSummary"></p>
+          <label><input type="checkbox" id="hideOwned" checked> Hide games I own</label>
+          <label id="hideOtherLabel"><input type="checkbox" id="hideOther"> Also hide my wishlist, pre-orders and games I used to own</label>
+          <label><input type="checkbox" id="remember"> Remember my collection on this device</label>
+          <div class="mine-buttons">
+            <button class="btn add" type="button" id="favouritesBtn">Recommend from my favourites</button>
+            <button class="btn forget" type="button" id="forgetBtn">Forget my collection</button>
+          </div>
+        </div>
+        <p class="note" id="importNote" role="status"></p>
+        <input type="file" id="importFile" accept=".csv,text/csv" aria-label="BGG collection file" hidden>
+      </section>
     </form>
   </div>
 </header>
@@ -81,13 +107,14 @@
     </picture>
   </a>
   <p id="source"></p>
-  <p>Everything happens in your browser. The games you enter aren't sent anywhere.</p>
+  <p>Everything happens in your browser. The games you enter and any collection you import aren't sent anywhere.</p>
 </footer>
 
 <noscript><p class="wrap">This page needs JavaScript turned on to find your recommendations.</p></noscript>
 <script src="data/games.js"></script>
 <script src="data/expansions.js"></script>
 <script src="engine.js"></script>
+<script src="collection.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

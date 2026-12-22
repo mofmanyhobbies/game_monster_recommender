@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<title>Collection check</title>
+<style>body { font: 16px/1.5 system-ui; max-width: 60em; margin: 2em auto; padding: 0 1em } pre { white-space: pre-wrap }</style>
+<h1 id="result">Checking…</h1>
+<p>Checks that BGG collection files are read correctly. All the games here are made up.</p>
+<pre id="details"></pre>
+<script src="../docs/collection.js"></script>
+<script>
+  const problems = [];
+  function check(name, got, wanted) {
+    if (JSON.stringify(got) !== JSON.stringify(wanted)) problems.push({ name, got, wanted });
+  }
+  const item = (id, rating, owned, other, expansion = false) => ({ id, rating, owned, other, expansion });
+  const parse = (text) => Collection.parse(text);
+  const fails = (text) => { try { parse(text); return false; } catch (error) { return error.message.length > 0; } };
+
+  check("a plain file", parse("objectname,objectid,rating,own\nA,1,8.5,1\nB,2,0,0\n"), [item(1, 8.5, true, false), item(2, 0, false, false)]);
+  check("commas, quotes and line breaks in a cell",
+    parse('objectname,comment,objectid,own\n"A, the ""big"" one","line 1\nline 2, 99",3,1\r\n'), [item(3, 0, true, false)]);
+  check("a mark at the start, Windows line endings, no last line break",
+    parse("\uFEFFobjectid,own\r\n4,1\r\n5,0"), [item(4, 0, true, false), item(5, 0, false, false)]);
+  check("semicolons", parse("objectid;rating;own\n6;9;1\n"), [item(6, 9, true, false)]);
+  check("columns in another order, with capitals", parse("Own,ObjectID\n1,7\n"), [item(7, 0, true, false)]);
+  check("wishlist, previously owned and pre-ordered", parse("objectid,own,prevowned,wishlist,preordered\n1,0,1,0,0\n2,0,0,1,0\n3,0,0,0,1\n4,1,0,0,0\n").map((i) => i.other), [true, true, true, false]);
+  check("two copies of one game", parse("objectid,own,rating\n8,0,7\n8,1,0\n"), [item(8, 7, true, false)]);
+  check("bad numbers are skipped", parse("objectid,own,rating\nabc,1,5\n-1,1,5\n\n9,1,N/A\n10,1,99\n"), [item(9, 0, true, false), item(10, 10, true, false)]);
+  check("expansions are counted", parse("objectid,own,itemtype\n1,1,standalone\n2,1,expansion\n").map((i) => i.expansion), [false, true]);
+  check("the wrong file", [fails(""), fails("name,price\nA,1\n"), fails("objectid,own\n"), fails("%PDF-1.7 \u0000")], [true, true, true, true]);
+
+  const rated = (...ratings) => ratings.map((r, i) => item(i, r, true, false));
+  check("favourites, best first", Collection.favourites(rated(7, 8, 10, 9)).map((i) => i.rating), [10, 9, 8]);
+  check("too few favourites", Collection.favourites(rated(7, 8, 6, 9)).map((i) => i.rating), [9, 8, 7]);
+  check("no ratings", Collection.favourites(rated(0, 0)), []);
+
+  const before = localStorage.getItem("game-monster-collection"); // leave a real one as it was
+  const sample = [item(1, 8, true, false), item(2, 0, false, true, true)];
+  check("saving", Collection.save(sample), true);
+  check("loading", Collection.load(), sample);
+  localStorage.setItem("game-monster-collection", "nonsense");
+  check("damaged storage", Collection.load(), null);
+  Collection.forget();
+  check("forgetting", [Collection.load(), localStorage.getItem("game-monster-collection")], [null, null]);
+  if (before !== null) localStorage.setItem("game-monster-collection", before);
+
+  document.getElementById("result").textContent = problems.length ? `FAIL: ${problems.length} checks` : "PASS: collections are read correctly";
+  document.getElementById("details").textContent = problems.map((p) => JSON.stringify(p, null, 1)).join("\n\n");
+</script>
+</html>

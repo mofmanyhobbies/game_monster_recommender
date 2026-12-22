@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from fetch_bgg import read_token  # noqa: E402
 
 DOCS = ROOT / "docs"
-CODE = [DOCS / "app.js", DOCS / "engine.js"]
+CODE = [DOCS / "app.js", DOCS / "engine.js", DOCS / "collection.js"]
 PAGE = (DOCS / "index.html").read_text(encoding="utf-8")
 
 
@@ -40,11 +40,20 @@ class SafetyTests(unittest.TestCase):
         for path in CODE:
             self.assertNotRegex(path.read_text(encoding="utf-8"), risky, path.name)
 
-    def test_nothing_is_sent_or_stored(self):
+    def test_nothing_is_sent(self):
         for path in CODE:
             self.assertNotRegex(path.read_text(encoding="utf-8"),
-                                r"fetch\(|XMLHttpRequest|sendBeacon|WebSocket|document\.cookie|localStorage|sessionStorage",
-                                path.name)
+                                r"fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|document\.cookie", path.name)
+
+    def test_only_a_collection_is_stored_and_only_if_asked(self):
+        code = {path.name: path.read_text(encoding="utf-8") for path in CODE}
+        for name, text in code.items():
+            self.assertNotRegex(text, r"sessionStorage|indexedDB", name)
+            if name != "collection.js":
+                self.assertNotIn("localStorage", text, name)
+        self.assertEqual(code["collection.js"].count("localStorage.setItem(KEY"), 1)
+        self.assertEqual(code["app.js"].count("Collection.save("), 1)
+        self.assertNotRegex(PAGE, r'id="remember"[^>]*checked')
 
     def test_ids_used_in_links_are_numbers(self):
         self.assertTrue(all(type(game[0]) is int for game in packaged("games.js")["games"]))
